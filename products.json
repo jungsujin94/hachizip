@@ -452,7 +452,7 @@
     "image": "products/vintage-movie-poster-frame-tiffany.png",
     "ohouse_url": "https://store.ohou.se/goods/1354888?airbridge_referrer=airbridge%3Dtrue%26client_id%3D525aaafb-6d92-419f-8734-00e3d0f6967d%26event_uuid%3D63b6b820-942f-405f-998d-3491e7b582c8%26referrer_timestamp%3D1777120367540%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_1354888%26term%3D20260425%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260425&utm_content=Production_1354888&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260425&ad_creative=23748&ad_group=19149613&content=Production_1354888&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F1354888&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F1354888",
     "coupang_url": "",
-    "ohouse_price": "197,900원",
+    "ohouse_price": "11,600원",
     "coupang_price": ""
   },
   {
@@ -464,7 +464,7 @@
     "image": "products/bauhaus-cafe-art-poster-chair.png",
     "ohouse_url": "https://store.ohou.se/goods/2633442?airbridge_referrer=airbridge%3Dtrue%26client_id%3Dbf78025b-8105-4a17-ad55-5f87508d0a44%26event_uuid%3D8eeb1392-71c2-42a1-bdfd-deaa85ae7a4d%26referrer_timestamp%3D1777120541082%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2633442%26term%3D20260425%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260425&utm_content=Production_2633442&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260425&ad_creative=23748&ad_group=19149613&content=Production_2633442&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2633442&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2633442",
     "coupang_url": "",
-    "ohouse_price": "185,000원",
+    "ohouse_price": "9,700원",
     "coupang_price": ""
   },
   {
@@ -476,7 +476,19 @@
     "image": "products/vintage-mirrors-poster-frame.png",
     "ohouse_url": "https://store.ohou.se/goods/995700?airbridge_referrer=airbridge%3Dtrue%26client_id%3D72166b5d-3c82-4f2d-a830-bf9cc65c798f%26event_uuid%3D410816bc-8674-4d8f-b065-eaff0907ef61%26referrer_timestamp%3D1777121439772%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_995700%26term%3D20260425%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260425&utm_content=Production_995700&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260425&ad_creative=23748&ad_group=19149613&content=Production_995700&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F995700&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F995700",
     "coupang_url": "",
-    "ohouse_price": "199,750원",
+    "ohouse_price": "13,400원",
+    "coupang_price": ""
+  },
+  {
+    "slug": "ern-bar-chair-stool-adjustable",
+    "name_ko": "에른 바체어 스툴 아일랜드 식탁 의자",
+    "name_en": "Ern bar chair stool adjustable height",
+    "brand": "로마띠",
+    "category": "의자",
+    "image": "products/ern-bar-chair-stool-adjustable.png",
+    "ohouse_url": "https://store.ohou.se/goods/4061563?airbridge_referrer=airbridge%3Dtrue%26client_id%3D8403b91d-5865-4ed6-8ca0-27ef00361067%26event_uuid%3D3397ae78-d8c0-4cd2-aa81-d32eb444aaed%26referrer_timestamp%3D1786602048703%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_4061563%26term%3D20260813%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&utm_source=affiliate&utm_campaign=brand_affiliate&utm_term=20260813&utm_content=Production_4061563&channel=affiliate&sub_id_2=affiliate&sub_id_3=inorganic&campaign=brand_affiliate&term=20260813&ad_creative=23748&ad_group=19149613&content=Production_4061563&deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F4061563&fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F4061563",
+    "coupang_url": "",
+    "ohouse_price": "99,000원",
     "coupang_price": ""
   }
 ]
