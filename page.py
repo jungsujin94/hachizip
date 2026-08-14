@@ -14,6 +14,7 @@ from PIL import Image
 PRODUCTS_JSON = Path("products.json")
 OUTPUT_HTML = Path("index.html")
 CATALOG_TITLE = "hachizip items"
+NEW_BADGE_COUNT = 1  # NEW 배지를 붙일 최신 제품 개수
 DISCLAIMER_OHOUSE  = "이 포스팅은 오늘의집 큐레이터 활동의 일환으로, 구매시 이에 따른 일정액의 수수료를 제공받습니다."
 DISCLAIMER_COUPANG = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
 DISCLAIMER_PRICE   = "※ 표시된 가격은 쿠폰 적용 전 가격이며, 배송비가 별도로 발생할 수 있습니다."
@@ -115,7 +116,7 @@ def build_tabs(products: list) -> str:
 
 def generate_html(products: list) -> str:
     total = len(products)
-    new_slugs = {p["slug"] for p in products[max(0, total - 6):]}
+    new_slugs = {p["slug"] for p in products[max(0, total - NEW_BADGE_COUNT):]}
     cards = "".join(
         build_card(p, order=i, is_new=(p["slug"] in new_slugs))
         for i, p in enumerate(products)
@@ -421,7 +422,7 @@ def generate_html(products: list) -> str:
       </div>
     </div>
     <div class="sort-controls">
-      <button class="sort-btn" data-sort="newest">최신순 ★</button>
+      <button class="sort-btn active" data-sort="newest">최신순 ★</button>
       <button class="sort-btn" data-sort="asc">가격 낮은순 ↑</button>
       <button class="sort-btn" data-sort="desc">가격 높은순 ↓</button>
     </div>
@@ -433,7 +434,7 @@ def generate_html(products: list) -> str:
     const sortBtns = document.querySelectorAll('.sort-btn');
     const grid = document.querySelector('.grid');
     let currentFilter = '전체';
-    let currentSort = null;
+    let currentSort = 'newest';
 
     function getCards() {{
       return Array.from(grid.querySelectorAll('.card'));
@@ -496,6 +497,8 @@ def generate_html(products: list) -> str:
         applyFilterAndSort();
       }});
     }});
+
+    applyFilterAndSort();
   </script>
 </body>
 </html>"""
