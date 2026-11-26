@@ -78,6 +78,7 @@ def snapshot() -> dict:
         rows.append({
             "id": r["id"],
             "code": r["code"],
+            "kind": r.get("kind", "reel"),
             "brand": r.get("brand", ""),
             "product": r["product"],
             "date": r.get("date", ""),
@@ -113,7 +114,7 @@ def build_all():
             state[i]["status"] = "running"
             save_state(state)
         cmd = [sys.executable, "pipeline.py", state[i]["link"],
-               "--reel", f"https://www.instagram.com/reel/{r['code']}/",
+               "--reel", f"https://www.instagram.com/{r.get('kind', 'reel')}/{r['code']}/",
                "--reel-date", r.get("date", ""),
                "--note", r.get("note", "")]
         p = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True)
@@ -201,7 +202,7 @@ function render(data) {
         <p class="brand">${esc(r.brand)}</p>
         <p class="name">${esc(r.product)}</p>
         <div class="links">
-          <a href="https://www.instagram.com/reel/${r.code}/" target="_blank" rel="noopener">릴스 보기</a>
+          <a href="https://www.instagram.com/${r.kind}/${r.code}/" target="_blank" rel="noopener">${r.kind === 'p' ? '게시물 보기' : '릴스 보기'}</a>
           <a href="${r.search}" target="_blank" rel="noopener">오늘의집에서 찾기</a>
         </div>
         <input type="url" placeholder="큐레이터 링크 붙여넣기" value="${esc(r.link)}">

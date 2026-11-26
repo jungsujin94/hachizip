@@ -11,6 +11,8 @@ Usage:
   python pipeline.py 오늘의집_큐레이터_링크 --reel 인스타그램_게시물_URL --publish
 """
 
+from datetime import date
+import re
 import sys
 import json
 import subprocess
@@ -225,7 +227,22 @@ def main():
     print("[pipeline] 메타 추출 중 (Claude API)...")
     meta = extract_product_meta(data)
     slug = meta["slug"]
-    print(f"[pipeline] slug: {slug}")
+
+    # 이미 있는 제품이면(같은 큐레이터 링크 또는 같은 상품 번호) 그 제품을 그대로 씁니다.
+    # 릴스와 사진 게시물이 같은 제품을 소개할 때 제품이 둘로 나뉘지 않게 합니다.
+    def _goods_id(u):
+        m = re.search(r"goods/(\d+)", u or "")
+        return m.group(1) if m else None
+
+    known = None
+    for p in load_products():
+        same_link = ohouse_share_url and p.get("ohouse_share_url") == ohouse_share_url
+        same_goods = _goods_id(ohouse_url) and _goods_id(p.get("ohouse_url")) == _goods_id(ohouse_url)
+        if same_link or same_goods:
+            known = p
+            slug = p["slug"]
+            break
+    print(f"[pipeline] slug: {slug}" + (" (기존 제품)" if known else ""))
     print(f"[pipeline] 카테고리: {meta.get('category', '기타')}")
 
     # Download first product image and apply sketch effect
@@ -234,7 +251,10 @@ def main():
     sketch_path = PRODUCTS_DIR / f"{slug}.png"
 
     is_scene = meta.get("category") == "러그"
-    if img_urls:
+    if known and sketch_path.exists():
+        is_scene = bool(known.get("image_fill"))      # 이미 그린 스케치는 다시 그리지 않습니다
+        print("[pipeline] 기존 스케치를 그대로 씁니다.")
+    elif img_urls:
         if is_scene:
             # 러그는 배경 제거 점수로 고르면 모델·소파가 뽑히므로 대표 사진을 그대로 씁니다
             _, best_bytes = _score_image(img_urls[0])
@@ -289,11 +309,23 @@ def main():
 
     # Attach the Instagram post: cover image + 3 benefit bullets
     if reel_url:
-        from reel import attach
-        print(f"[pipeline] 릴스 연결 중: {reel_url}")
-        if opts.get("--reel-date"):
-            product["reel_date"] = opts["--reel-date"]
-        attach(product, reel_url, data, note=opts.get("--note", ""))
+        from reel import attach, canonical_url, fetch_cover, parse_post
+        print(f"[pipeline] 게시물 연결 중: {reel_url}")
+        url = canonical_url(reel_url)
+        if known and known.get("reel_url") and known["reel_url"] != url:
+            # 이미 다른 게시물이 연결된 제품 → 게시물을 하나 더 붙입니다 (기존 것은 그대로)
+            for key in ("name_ko", "name_en", "category"):
+                product[key] = known.get(key, product[key])
+            posts = [x for x in known.get("posts", []) if x.get("url") != url]
+            cover = fetch_cover(reel_url, f"{slug}-{parse_post(reel_url)[1]}")
+            if cover:
+                posts.append({"url": url, "cover": cover,
+                              "date": opts.get("--reel-date") or date.today().isoformat()})
+            product["posts"] = posts
+        else:
+            if opts.get("--reel-date"):
+                product["reel_date"] = opts["--reel-date"]
+            attach(product, reel_url, data, note=opts.get("--note", ""))
 
     # Upsert into products.json
     products = load_products()

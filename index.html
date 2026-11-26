@@ -8,13 +8,14 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* 인스타그램과 같은 흰 바탕·시스템 글꼴 위에,
-       hachizip 릴스에서 가장 많이 나오는 색(하치 털 · 원목 가구의 캐러멜 브라운)을 입혔습니다. */
+    /* 인스타그램과 같은 구성·시스템 글꼴에,
+       hachizip 릴스에서 가장 많이 나오는 색(하치 털 · 원목 가구 · 따뜻한 햇빛)을 바탕색으로 입혔습니다. */
     :root {
-      --bg: #FFFFFF;
+      --bg: #EBDCC6;                /* 따뜻한 오트 베이지 */
+      --card: #FFFAF2;
       --text: #000000;
-      --text-2: #737373;         /* 인스타그램 보조 텍스트 */
-      --line: #DBDBDB;           /* 인스타그램 구분선 */
+      --text-2: #75644F;
+      --line: #D6C2A6;
       --brand: #B0703C;          /* 캐러멜 브라운 */
       --brand-deep: #875A3A;
       --brand-tint: #F6EFE8;
@@ -37,7 +38,6 @@
     :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
     /* 인스타그램 프로필 헤더와 같은 구성 */
-    .top { border-bottom: 1px solid var(--line); }
     .top-in {
       max-width: 935px;
       margin: 0 auto;
@@ -54,7 +54,7 @@
       border-radius: 50%;
       padding: 4px;
       background: var(--bg);
-      box-shadow: 0 0 0 3px var(--brand);
+      box-shadow: 0 0 0 3px #DBDFE4;    /* 인스타그램 프로필과 같은 회색 테두리 */
     }
     .avatar img {
       width: 100%;
@@ -72,8 +72,8 @@
       margin-bottom: 12px;
       padding: 4px 12px 4px 5px;
       border-radius: 999px;
-      background: #E8F3FE;
-      color: var(--ohouse-ink);
+      background: var(--card);
+      color: var(--text);
       font-size: 14px;
       line-height: 18px;
       font-weight: 600;
@@ -97,6 +97,26 @@
 
     .wrap { max-width: 935px; margin: 0 auto; padding: 0 20px 56px; }
 
+    /* 인스타그램 프로필의 게시물 / 릴스 탭 */
+    .types { display: flex; justify-content: center; gap: 72px; border-bottom: 1px solid var(--line); }
+    .type {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--text-2);
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      padding: 14px 6px 12px;
+      cursor: pointer;
+    }
+    .type svg { width: 22px; height: 22px; }
+    .type i { font-style: normal; font-weight: 400; }
+    .type.active { color: var(--text); border-bottom-color: var(--text); }
+
     .disclosure { font-size: 12px; line-height: 16px; color: var(--text-2); padding: 14px 0 6px; }
 
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 4px; }
@@ -104,7 +124,7 @@
       font: inherit;
       font-weight: 600;
       color: var(--text);
-      background: #EFEFEF;
+      background: #DFCDB3;
       border: 0;
       border-radius: 8px;
       padding: 7px 16px;
@@ -114,6 +134,7 @@
     .tab span { font-weight: 400; color: var(--text-2); margin-left: 2px; }
     .tab.active { background: var(--brand); color: #fff; }
     .tab.active span { color: rgba(255,255,255,.8); }
+    .tab.hidden { display: none; }
 
     /* 인스타그램 그리드처럼 3열 */
     .feed {
@@ -139,25 +160,9 @@
       align-items: center;
       justify-content: center;
     }
+    .reel[data-kind="p"] { aspect-ratio: 4 / 5; }     /* 사진 게시물은 인스타그램 피드 비율 */
     .reel > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* 커버 모서리의 손그림 스케치: 어떤 제품인지 알려줍니다 */
-    .sketch {
-      position: absolute;
-      right: 8px;
-      top: 8px;
-      width: 30%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 0 2px var(--brand), 0 2px 8px rgba(0,0,0,.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .sketch img { width: 78%; height: 78%; object-fit: contain; display: block; }
-    .sketch--fill img { width: 100%; height: 100%; object-fit: cover; }
     .play {
       position: absolute;
       width: 48px;
@@ -180,7 +185,7 @@
     .stack {                     /* 사진 여러 장 게시물 */
       position: absolute;
       top: 10px;
-      left: 14px;
+      right: 10px;
       width: 18px;
       height: 18px;
       border: 2px solid #fff;
@@ -188,25 +193,48 @@
       box-shadow: -4px 4px 0 -2px var(--brand), -4px 4px 0 0 #fff;
     }
 
-    /* 오늘의집 버튼 */
+    /* 구매 카드: 제품 스케치 + 이름 + 오늘의집 앱 아이콘과 가격 */
     .buy {
+      display: grid;
+      grid-template-columns: 60px minmax(0, 1fr);
+      column-gap: 12px;
+      align-items: center;
+      min-height: 78px;
+      padding: 8px 12px 8px 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .buy:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(135, 90, 58, .18); }
+    .buy-thumb {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      background: #fff;
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-height: 44px;
-      background: var(--ohouse);
-      color: var(--ohouse-ink);
-      border-radius: 8px;
-      padding: 6px 14px 6px 6px;
-      text-decoration: none;
-      white-space: nowrap;
-      font-weight: 600;
-      transition: background .15s ease;
+      justify-content: center;
+      overflow: hidden;
     }
-    .buy:hover { background: #3690EC; }
-    .buy-brand { flex: none; background: #fff; border-radius: 6px; padding: 7px 9px 7px 7px; display: flex; }
-    .buy-brand img { height: 18px; width: auto; display: block; }
-    .buy b { margin-left: auto; font-size: 15px; font-weight: 700; }
+    .buy-thumb img { width: 86%; height: 86%; object-fit: contain; display: block; }
+    .buy-thumb--fill img { width: 100%; height: 100%; object-fit: cover; }
+    .buy-text { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .buy-name {
+      font-size: 13px;
+      line-height: 17px;
+      font-weight: 600;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+    .buy-price { display: flex; align-items: center; gap: 6px; }
+    .buy-price img { width: 17px; height: 17px; flex: none; display: block; }
+    .buy-price b { font-size: 16px; line-height: 20px; font-weight: 700; }
+    .buy-price::after { content: '›'; margin-left: auto; font-size: 20px; line-height: 20px; color: var(--brand); }
 
     .empty { padding: 40px 0; color: var(--text-2); }
 
@@ -247,13 +275,9 @@
       cursor: pointer;
     }
 
-    @media (max-width: 860px) {
-      .buy-go { display: none; }
-    }
-
     @media (max-width: 640px) {
       .top-in { padding: 20px 16px; gap: 20px; }
-      .avatar { width: 84px; height: 84px; margin-left: 0; padding: 3px; box-shadow: 0 0 0 2px var(--brand); }
+      .avatar { width: 84px; height: 84px; margin-left: 0; padding: 3px; box-shadow: 0 0 0 2px #DBDFE4; }
       h1 { font-size: 20px; line-height: 24px; margin-bottom: 6px; }
       .bio-name, .stats, .handle { font-size: 14px; line-height: 18px; }
       .role { font-size: 13px; margin-bottom: 8px; padding: 3px 10px 3px 4px; }
@@ -262,29 +286,62 @@
       .stats { margin-bottom: 8px; }
       .handle svg { width: 16px; height: 16px; }
       .wrap { padding: 0 8px 40px; }
-      .disclosure { padding-left: 8px; padding-right: 8px; }
+      .types { gap: 0; margin: 0 -8px; }
+      .type { flex: 1; justify-content: center; padding: 12px 6px 10px; }
+      /* 인스타그램 프로필의 게시물 / 릴스 탭 */
+    .types { display: flex; justify-content: center; gap: 72px; border-bottom: 1px solid var(--line); }
+    .type {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--text-2);
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      padding: 14px 6px 12px;
+      cursor: pointer;
+    }
+    .type svg { width: 22px; height: 22px; }
+    .type i { font-style: normal; font-weight: 400; }
+    .type.active { color: var(--text); border-bottom-color: var(--text); }
+
+    .disclosure { padding-left: 8px; padding-right: 8px; }
       .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -8px; padding: 10px 16px 4px; }
       .tabs::-webkit-scrollbar { display: none; }
 
       .feed { gap: 16px 6px; padding-top: 10px; }
       .pick { gap: 6px; }
       .reel { border-radius: 6px; }
-      .sketch { right: 5px; top: 5px; width: 36%; box-shadow: 0 0 0 1.5px var(--brand), 0 1px 5px rgba(0,0,0,.25); }
       .play { width: 36px; height: 36px; }
       .play::before { margin-left: 3px; border-width: 6px 0 6px 11px; }
 
-      /* 좁은 칸에서는 로고 위, 가격 아래 */
-      .buy { flex-direction: column; gap: 4px; min-height: 0; padding: 6px 4px 7px; border-radius: 6px; }
-      .buy-brand { padding: 4px 7px 4px 5px; border-radius: 5px; }
-      .buy-brand img { height: 13px; }
-      .buy b { margin-left: 0; font-size: 12px; line-height: 14px; }
+      .buy { grid-template-columns: 34px minmax(0, 1fr); column-gap: 6px; min-height: 0; padding: 6px; border-radius: 8px; align-items: start; }
+      .buy-thumb { width: 34px; height: 34px; border-radius: 6px; }
+      .buy-text { display: contents; }
+      .buy-name { align-self: center; }
+      .buy-price { grid-column: 1 / -1; margin-top: 5px; }
+      .buy-name { font-size: 11px; line-height: 14px; }
+      .buy-price { gap: 4px; }
+      .buy-price img { width: 13px; height: 13px; }
+      .buy-price b { font-size: 12px; line-height: 16px; }
+      .buy-price::after { display: none; }
+      .modal .buy { grid-template-columns: 52px minmax(0, 1fr); column-gap: 10px; padding: 8px 12px 8px 8px; align-items: center; }
+      .modal .buy-thumb { width: 52px; height: 52px; }
+      .modal .buy-text { display: flex; gap: 4px; }
+      .modal .buy-price { grid-column: auto; margin-top: 0; }
+      .modal .buy-name { font-size: 13px; line-height: 17px; align-self: auto; }
+      .modal .buy-price img { width: 16px; height: 16px; }
+      .modal .buy-price b { font-size: 15px; line-height: 19px; }
     }
   </style>
 </head>
 <body>
   <header class="top">
     <div class="top-in">
-      <span class="avatar"><img src="images/hachi_avatar.jpg" alt="하치"></span>
+      <span class="avatar"><img src="images/hachizip_profile.jpg" alt="hachizip 프로필 사진"></span>
       <div>
         <h1>hachizip products</h1>
         <p class="role">
@@ -292,7 +349,7 @@
           오늘의집 큐레이터
         </p>
         <p class="bio-name">하치집 | 홈오피스 꾸미기 • 인테리어 • vlog</p>
-        <p class="stats"><b>25</b> products</p>
+        <p class="stats"><b>34</b> products</p>
         <a class="handle" href="https://www.instagram.com/hachizip/" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
           hachizip
@@ -302,329 +359,660 @@
   </header>
 
   <main class="wrap">
+    <nav class="types">
+      <button class="type" data-type="p" aria-label="게시물 23개"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><span>게시물</span><i>23</i></button>
+      <button class="type active" data-type="reel" aria-label="릴스 25개"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M8 3l3 5.5M14 3l3 5.5"/><path d="M10 12.2v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg><span>릴스</span><i>25</i></button>
+    </nav>
     <p class="disclosure">이 포스팅은 오늘의집 큐레이터 활동의 일환으로, 구매시 이에 따른 일정액의 수수료를 제공받습니다.</p>
     <div class="tabs">
-      <button class="tab active" data-filter="전체">전체 <span>25</span></button>
-      <button class="tab" data-filter="테이블">테이블 <span>3</span></button>
-      <button class="tab" data-filter="수납">수납 <span>6</span></button>
-      <button class="tab" data-filter="기타">기타 <span>7</span></button>
-      <button class="tab" data-filter="러그">러그 <span>3</span></button>
+      <button class="tab active" data-filter="전체">전체 <span>48</span></button>
+      <button class="tab" data-filter="테이블">테이블 <span>7</span></button>
+      <button class="tab" data-filter="수납">수납 <span>12</span></button>
+      <button class="tab" data-filter="기타">기타 <span>10</span></button>
+      <button class="tab" data-filter="러그">러그 <span>6</span></button>
+      <button class="tab" data-filter="의자">의자 <span>6</span></button>
       <button class="tab" data-filter="침대">침대 <span>1</span></button>
-      <button class="tab" data-filter="의자">의자 <span>2</span></button>
-      <button class="tab" data-filter="조명">조명 <span>1</span></button>
-      <button class="tab" data-filter="소파">소파 <span>2</span></button>
+      <button class="tab" data-filter="조명">조명 <span>2</span></button>
+      <button class="tab" data-filter="소파">소파 <span>4</span></button>
     </div>
     <div class="feed">
-      <article class="pick" data-category="테이블">
-        <button class="reel" data-kind="reel" data-code="DgAJqANJPn6" data-link="https://ozip.me/IymckkQ?af" data-price="864,000원" aria-label="1800x800 모션데스크 프리미엄 릴스 재생">
+      <article class="pick" data-type="reel" data-category="테이블">
+        <button class="reel" data-kind="reel" data-code="DgAJqANJPn6" data-link="https://ozip.me/IymckkQ?af" data-price="864,000원" data-name="1800x800 모션데스크 프리미엄" data-thumb="products/motion-desk-premium-1800x800.png" data-fill="0" aria-label="1800x800 모션데스크 프리미엄 릴스 재생">
           <img src="covers/motion-desk-premium-1800x800.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/motion-desk-premium-1800x800.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/IymckkQ?af" target="_blank" rel="noopener sponsored" aria-label="1800x800 모션데스크 프리미엄 오늘의집에서 보기 864,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>864,000원</b>
+          <span class="buy-thumb"><img src="products/motion-desk-premium-1800x800.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">1800x800 모션데스크 프리미엄</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>864,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="수납">
-        <button class="reel" data-kind="reel" data-code="DfZADiHRrll" data-link="https://ozip.me/xswm041?af" data-price="398,000원" aria-label="오트벨 1800 미드센츄리 모듈 수납 선반 와이드 서랍장 릴스 재생">
+      <article class="pick" data-type="reel" data-category="수납">
+        <button class="reel" data-kind="reel" data-code="DfZADiHRrll" data-link="https://ozip.me/xswm041?af" data-price="398,000원" data-name="오트벨 1800 미드센츄리 모듈 수납 선반 와이드 서랍장" data-thumb="products/autobel-1800-mid-century-modular-storage.png" data-fill="0" aria-label="오트벨 1800 미드센츄리 모듈 수납 선반 와이드 서랍장 릴스 재생">
           <img src="covers/autobel-1800-mid-century-modular-storage.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/autobel-1800-mid-century-modular-storage.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/xswm041?af" target="_blank" rel="noopener sponsored" aria-label="오트벨 1800 미드센츄리 모듈 수납 선반 와이드 서랍장 오늘의집에서 보기 398,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>398,000원</b>
+          <span class="buy-thumb"><img src="products/autobel-1800-mid-century-modular-storage.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">오트벨 1800 미드센츄리 모듈 수납 선반 와이드 서랍장</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>398,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="기타">
-        <button class="reel" data-kind="reel" data-code="DfZADiHRrll" data-link="https://ozip.me/09CS7gx?af" data-price="59,000원" aria-label="Typo II Blue 블랭킷 릴스 재생">
+      <article class="pick" data-type="reel" data-category="기타">
+        <button class="reel" data-kind="reel" data-code="DfZADiHRrll" data-link="https://ozip.me/09CS7gx?af" data-price="59,000원" data-name="Typo II Blue 블랭킷" data-thumb="products/typo-ii-blue-blanket.png" data-fill="0" aria-label="Typo II Blue 블랭킷 릴스 재생">
           <img src="covers/typo-ii-blue-blanket.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/typo-ii-blue-blanket.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/09CS7gx?af" target="_blank" rel="noopener sponsored" aria-label="Typo II Blue 블랭킷 오늘의집에서 보기 59,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>59,000원</b>
+          <span class="buy-thumb"><img src="products/typo-ii-blue-blanket.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">Typo II Blue 블랭킷</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>59,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="수납">
-        <button class="reel" data-kind="reel" data-code="DfQlctjt6_L" data-link="https://ozip.me/hjj1fMD?af" data-price="6,900원" aria-label="화장대 정리 화장품 보관함 수납함 릴스 재생">
-          <img src="covers/makeup-organizer-storage-box.jpg" alt="" loading="lazy">
-          <span class="play"></span>
-          <span class="sketch"><img src="products/makeup-organizer-storage-box.png" alt="" loading="lazy"></span>
+      <article class="pick" data-type="p" data-category="기타">
+        <button class="reel" data-kind="p" data-code="DfY1jJgH7_s" data-link="https://ozip.me/ONtgiyQ?af" data-price="99,000원" data-name="NTC 기술 진공포장기 4mm 광폭열선" data-thumb="products/ntc-vacuum-sealer-4mm.png" data-fill="0" aria-label="NTC 기술 진공포장기 4mm 광폭열선 사진 보기">
+          <img src="covers/ntc-vacuum-sealer-4mm.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/ONtgiyQ?af" target="_blank" rel="noopener sponsored" aria-label="NTC 기술 진공포장기 4mm 광폭열선 오늘의집에서 보기 99,000원">
+          <span class="buy-thumb"><img src="products/ntc-vacuum-sealer-4mm.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">NTC 기술 진공포장기 4mm 광폭열선</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>99,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="p" data-category="수납">
+        <button class="reel" data-kind="p" data-code="DfUaXExH1ZQ" data-link="https://ozip.me/hjj1fMD?af" data-price="6,900원" data-name="화장대 정리 화장품 보관함 수납함" data-thumb="products/makeup-organizer-storage-box.png" data-fill="0" aria-label="화장대 정리 화장품 보관함 수납함 사진 보기">
+          <img src="covers/makeup-organizer-storage-box-DfUaXExH1ZQ.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
         </button>
         <a class="buy" href="https://ozip.me/hjj1fMD?af" target="_blank" rel="noopener sponsored" aria-label="화장대 정리 화장품 보관함 수납함 오늘의집에서 보기 6,900원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>6,900원</b>
+          <span class="buy-thumb"><img src="products/makeup-organizer-storage-box.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">화장대 정리 화장품 보관함 수납함</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>6,900원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="수납">
-        <button class="reel" data-kind="reel" data-code="DeJLxYtBAEZ" data-link="https://ozip.me/vtLoqZU?af" data-price="119,000원" aria-label="밀라노 950 북선반 4colors 릴스 재생">
+      <article class="pick" data-type="reel" data-category="수납">
+        <button class="reel" data-kind="reel" data-code="DfQlctjt6_L" data-link="https://ozip.me/hjj1fMD?af" data-price="6,900원" data-name="화장대 정리 화장품 보관함 수납함" data-thumb="products/makeup-organizer-storage-box.png" data-fill="0" aria-label="화장대 정리 화장품 보관함 수납함 릴스 재생">
+          <img src="covers/makeup-organizer-storage-box.jpg" alt="" loading="lazy">
+          <span class="play"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/hjj1fMD?af" target="_blank" rel="noopener sponsored" aria-label="화장대 정리 화장품 보관함 수납함 오늘의집에서 보기 6,900원">
+          <span class="buy-thumb"><img src="products/makeup-organizer-storage-box.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">화장대 정리 화장품 보관함 수납함</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>6,900원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="p" data-category="러그">
+        <button class="reel" data-kind="p" data-code="DfDvrOtn0yD" data-link="https://ozip.me/xzkDjOn?af" data-price="21,900원" data-name="러그 발매트 워셔블 먼지없는 미끄럼방지 욕실 화장실 주방 현관 소형 4Colors" data-thumb="products/washable-non-slip-bath-mat-rug.png" data-fill="1" aria-label="러그 발매트 워셔블 먼지없는 미끄럼방지 욕실 화장실 주방 현관 소형 4Colors 사진 보기">
+          <img src="covers/washable-non-slip-bath-mat-rug.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/xzkDjOn?af" target="_blank" rel="noopener sponsored" aria-label="러그 발매트 워셔블 먼지없는 미끄럼방지 욕실 화장실 주방 현관 소형 4Colors 오늘의집에서 보기 21,900원">
+          <span class="buy-thumb buy-thumb--fill"><img src="products/washable-non-slip-bath-mat-rug.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">러그 발매트 워셔블 먼지없는 미끄럼방지 욕실 화장실 주방 현관 소형 4Colors</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>21,900원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="p" data-category="의자">
+        <button class="reel" data-kind="p" data-code="De0jWven6ko" data-link="https://ozip.me/YN4udxC?af" data-price="159,000원" data-name="포니 미드센츄리 인테리어 의자" data-thumb="products/pony-mid-century-interior-chair.png" data-fill="0" aria-label="포니 미드센츄리 인테리어 의자 사진 보기">
+          <img src="covers/pony-mid-century-interior-chair.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/YN4udxC?af" target="_blank" rel="noopener sponsored" aria-label="포니 미드센츄리 인테리어 의자 오늘의집에서 보기 159,000원">
+          <span class="buy-thumb"><img src="products/pony-mid-century-interior-chair.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">포니 미드센츄리 인테리어 의자</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>159,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="수납">
+        <button class="reel" data-kind="reel" data-code="DeJLxYtBAEZ" data-link="https://ozip.me/vtLoqZU?af" data-price="119,000원" data-name="밀라노 950 북선반 4colors" data-thumb="products/milano-950-bookshelf-4colors.png" data-fill="0" aria-label="밀라노 950 북선반 4colors 릴스 재생">
           <img src="covers/milano-950-bookshelf-4colors.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/milano-950-bookshelf-4colors.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/vtLoqZU?af" target="_blank" rel="noopener sponsored" aria-label="밀라노 950 북선반 4colors 오늘의집에서 보기 119,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>119,000원</b>
+          <span class="buy-thumb"><img src="products/milano-950-bookshelf-4colors.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">밀라노 950 북선반 4colors</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>119,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="기타">
-        <button class="reel" data-kind="reel" data-code="Ddh83saseg-" data-link="https://ozip.me/fU8jVng?af" data-price="22,500원" aria-label="인센스스틱 홀더 세트 팔로산토 향스틱 천연 실내방향제 릴스 재생">
+      <article class="pick" data-type="p" data-category="수납">
+        <button class="reel" data-kind="p" data-code="Dd8fT5JH2Nw" data-link="https://ozip.me/xswm041?af" data-price="398,000원" data-name="오트벨 1800 미드센츄리 모듈 수납 선반 와이드 서랍장" data-thumb="products/autobel-1800-mid-century-modular-storage.png" data-fill="0" aria-label="오트벨 1800 미드센츄리 모듈 수납 선반 와이드 서랍장 사진 보기">
+          <img src="covers/autobel-1800-mid-century-modular-storage-Dd8fT5JH2Nw.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/xswm041?af" target="_blank" rel="noopener sponsored" aria-label="오트벨 1800 미드센츄리 모듈 수납 선반 와이드 서랍장 오늘의집에서 보기 398,000원">
+          <span class="buy-thumb"><img src="products/autobel-1800-mid-century-modular-storage.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">오트벨 1800 미드센츄리 모듈 수납 선반 와이드 서랍장</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>398,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="기타">
+        <button class="reel" data-kind="reel" data-code="Ddh83saseg-" data-link="https://ozip.me/fU8jVng?af" data-price="22,500원" data-name="인센스스틱 홀더 세트 팔로산토 향스틱 천연 실내방향제" data-thumb="products/palo-santo-incense-stick-holder-set.png" data-fill="0" aria-label="인센스스틱 홀더 세트 팔로산토 향스틱 천연 실내방향제 릴스 재생">
           <img src="covers/palo-santo-incense-stick-holder-set.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/palo-santo-incense-stick-holder-set.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/fU8jVng?af" target="_blank" rel="noopener sponsored" aria-label="인센스스틱 홀더 세트 팔로산토 향스틱 천연 실내방향제 오늘의집에서 보기 22,500원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>22,500원</b>
+          <span class="buy-thumb"><img src="products/palo-santo-incense-stick-holder-set.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">인센스스틱 홀더 세트 팔로산토 향스틱 천연 실내방향제</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>22,500원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="러그">
-        <button class="reel" data-kind="reel" data-code="DdINKwZO-96" data-link="https://ozip.me/vMp60uB?af" data-price="35,000원" aria-label="먼지없는 방수러그 거실러그 단모 대형 러그 카페트 애견매트 릴스 재생">
+      <article class="pick" data-type="p" data-category="수납">
+        <button class="reel" data-kind="p" data-code="DdaefmpHyl2" data-link="https://ozip.me/vtLoqZU?af" data-price="119,000원" data-name="밀라노 950 북선반 4colors" data-thumb="products/milano-950-bookshelf-4colors.png" data-fill="0" aria-label="밀라노 950 북선반 4colors 사진 보기">
+          <img src="covers/milano-950-bookshelf-4colors-DdaefmpHyl2.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/vtLoqZU?af" target="_blank" rel="noopener sponsored" aria-label="밀라노 950 북선반 4colors 오늘의집에서 보기 119,000원">
+          <span class="buy-thumb"><img src="products/milano-950-bookshelf-4colors.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">밀라노 950 북선반 4colors</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>119,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="러그">
+        <button class="reel" data-kind="reel" data-code="DdINKwZO-96" data-link="https://ozip.me/vMp60uB?af" data-price="35,000원" data-name="먼지없는 방수러그 거실러그 단모 대형 러그 카페트 애견매트" data-thumb="products/waterproof-short-pile-living-room-rug.png" data-fill="1" aria-label="먼지없는 방수러그 거실러그 단모 대형 러그 카페트 애견매트 릴스 재생">
           <img src="covers/waterproof-short-pile-living-room-rug.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch sketch--fill"><img src="products/waterproof-short-pile-living-room-rug.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/vMp60uB?af" target="_blank" rel="noopener sponsored" aria-label="먼지없는 방수러그 거실러그 단모 대형 러그 카페트 애견매트 오늘의집에서 보기 35,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>35,000원</b>
+          <span class="buy-thumb buy-thumb--fill"><img src="products/waterproof-short-pile-living-room-rug.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">먼지없는 방수러그 거실러그 단모 대형 러그 카페트 애견매트</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>35,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="침대">
-        <button class="reel" data-kind="reel" data-code="DcnkndNR_kU" data-link="https://ozip.me/ScAyhyo?af" data-price="220,000원" aria-label="비스크 저상형 무늬목 침대 프레임 릴스 재생">
+      <article class="pick" data-type="reel" data-category="침대">
+        <button class="reel" data-kind="reel" data-code="DcnkndNR_kU" data-link="https://ozip.me/ScAyhyo?af" data-price="220,000원" data-name="비스크 저상형 무늬목 침대 프레임" data-thumb="products/bisk-low-wood-grain-bed-frame.png" data-fill="0" aria-label="비스크 저상형 무늬목 침대 프레임 릴스 재생">
           <img src="covers/bisk-low-wood-grain-bed-frame.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/bisk-low-wood-grain-bed-frame.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/ScAyhyo?af" target="_blank" rel="noopener sponsored" aria-label="비스크 저상형 무늬목 침대 프레임 오늘의집에서 보기 220,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>220,000원</b>
+          <span class="buy-thumb"><img src="products/bisk-low-wood-grain-bed-frame.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">비스크 저상형 무늬목 침대 프레임</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>220,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="기타">
-        <button class="reel" data-kind="reel" data-code="DcWU03RJMzK" data-link="https://ozip.me/8Bn6VLc?af" data-price="699,000원" aria-label="바리스티나 플러스 메탈 에스프레소 머신 BAR501/00 릴스 재생">
+      <article class="pick" data-type="reel" data-category="기타">
+        <button class="reel" data-kind="reel" data-code="DcWU03RJMzK" data-link="https://ozip.me/8Bn6VLc?af" data-price="699,000원" data-name="바리스티나 플러스 메탈 에스프레소 머신 BAR501/00" data-thumb="products/philips-barista-metal-espresso-machine.png" data-fill="0" aria-label="바리스티나 플러스 메탈 에스프레소 머신 BAR501/00 릴스 재생">
           <img src="covers/philips-barista-metal-espresso-machine.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/philips-barista-metal-espresso-machine.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/8Bn6VLc?af" target="_blank" rel="noopener sponsored" aria-label="바리스티나 플러스 메탈 에스프레소 머신 BAR501/00 오늘의집에서 보기 699,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>699,000원</b>
+          <span class="buy-thumb"><img src="products/philips-barista-metal-espresso-machine.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">바리스티나 플러스 메탈 에스프레소 머신 BAR501/00</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>699,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="수납">
-        <button class="reel" data-kind="reel" data-code="DbuWMenJbG2" data-link="https://ozip.me/YXanyDG?af" data-price="678,300원" aria-label="로라 라탄 원목 옷장 양문형 릴스 재생">
-          <img src="covers/lora-rattan-wood-wardrobe-2-door.jpg" alt="" loading="lazy">
-          <span class="play"></span>
-          <span class="sketch"><img src="products/lora-rattan-wood-wardrobe-2-door.png" alt="" loading="lazy"></span>
+      <article class="pick" data-type="p" data-category="수납">
+        <button class="reel" data-kind="p" data-code="DcAuXrQnxkZ" data-link="https://ozip.me/YXanyDG?af" data-price="678,300원" data-name="로라 라탄 원목 옷장 양문형" data-thumb="products/lora-rattan-wood-wardrobe-2-door.png" data-fill="0" aria-label="로라 라탄 원목 옷장 양문형 사진 보기">
+          <img src="covers/lora-rattan-wood-wardrobe-2-door-DcAuXrQnxkZ.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
         </button>
         <a class="buy" href="https://ozip.me/YXanyDG?af" target="_blank" rel="noopener sponsored" aria-label="로라 라탄 원목 옷장 양문형 오늘의집에서 보기 678,300원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>678,300원</b>
+          <span class="buy-thumb"><img src="products/lora-rattan-wood-wardrobe-2-door.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">로라 라탄 원목 옷장 양문형</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>678,300원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="의자">
-        <button class="reel" data-kind="reel" data-code="DbWuTJ-znV1" data-link="https://ozip.me/3BBVWhK?af" data-price="229,000원" aria-label="블린 홈오피스 체어 리클라이너 컴퓨터 의자 릴스 재생">
+      <article class="pick" data-type="p" data-category="의자">
+        <button class="reel" data-kind="p" data-code="Db90SYJn8to" data-link="https://store.ohou.se/goods/4061563?airbridge_referrer=airbridge%3Dtrue%26client_id%3D8403b91d-5865-4ed6-8ca0-27ef00361067%26event_uuid%3D3397ae78-d8c0-4cd2-aa81-d32eb444aaed%26referrer_timestamp%3D1786602048703%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_4061563%26term%3D20260813%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260813&amp;utm_content=Production_4061563&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260813&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_4061563&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F4061563&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F4061563" data-price="99,000원" data-name="에른 바체어 스툴 아일랜드 식탁 의자" data-thumb="products/ern-bar-chair-stool-adjustable.png" data-fill="0" aria-label="에른 바체어 스툴 아일랜드 식탁 의자 사진 보기">
+          <img src="covers/ern-bar-chair-stool-adjustable-Db90SYJn8to.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://store.ohou.se/goods/4061563?airbridge_referrer=airbridge%3Dtrue%26client_id%3D8403b91d-5865-4ed6-8ca0-27ef00361067%26event_uuid%3D3397ae78-d8c0-4cd2-aa81-d32eb444aaed%26referrer_timestamp%3D1786602048703%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_4061563%26term%3D20260813%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260813&amp;utm_content=Production_4061563&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260813&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_4061563&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F4061563&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F4061563" target="_blank" rel="noopener sponsored" aria-label="에른 바체어 스툴 아일랜드 식탁 의자 오늘의집에서 보기 99,000원">
+          <span class="buy-thumb"><img src="products/ern-bar-chair-stool-adjustable.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">에른 바체어 스툴 아일랜드 식탁 의자</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>99,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="수납">
+        <button class="reel" data-kind="reel" data-code="DbuWMenJbG2" data-link="https://ozip.me/YXanyDG?af" data-price="678,300원" data-name="로라 라탄 원목 옷장 양문형" data-thumb="products/lora-rattan-wood-wardrobe-2-door.png" data-fill="0" aria-label="로라 라탄 원목 옷장 양문형 릴스 재생">
+          <img src="covers/lora-rattan-wood-wardrobe-2-door.jpg" alt="" loading="lazy">
+          <span class="play"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/YXanyDG?af" target="_blank" rel="noopener sponsored" aria-label="로라 라탄 원목 옷장 양문형 오늘의집에서 보기 678,300원">
+          <span class="buy-thumb"><img src="products/lora-rattan-wood-wardrobe-2-door.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">로라 라탄 원목 옷장 양문형</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>678,300원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="의자">
+        <button class="reel" data-kind="reel" data-code="DbWuTJ-znV1" data-link="https://ozip.me/3BBVWhK?af" data-price="229,000원" data-name="블린 홈오피스 체어 리클라이너 컴퓨터 의자" data-thumb="products/blin-home-office-recliner-chair.png" data-fill="0" aria-label="블린 홈오피스 체어 리클라이너 컴퓨터 의자 릴스 재생">
           <img src="covers/blin-home-office-recliner-chair.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/blin-home-office-recliner-chair.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/3BBVWhK?af" target="_blank" rel="noopener sponsored" aria-label="블린 홈오피스 체어 리클라이너 컴퓨터 의자 오늘의집에서 보기 229,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>229,000원</b>
+          <span class="buy-thumb"><img src="products/blin-home-office-recliner-chair.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">블린 홈오피스 체어 리클라이너 컴퓨터 의자</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>229,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="기타">
-        <button class="reel" data-kind="reel" data-code="Daez-erpUNx" data-link="https://ozip.me/Yd3Ab2A?af" data-price="144,000원" aria-label="결 한식기 시리즈 2인 세트 릴스 재생">
+      <article class="pick" data-type="p" data-category="의자">
+        <button class="reel" data-kind="p" data-code="Da7sJjNn1Yf" data-link="https://ozip.me/3BBVWhK?af" data-price="229,000원" data-name="블린 홈오피스 체어 리클라이너 컴퓨터 의자" data-thumb="products/blin-home-office-recliner-chair.png" data-fill="0" aria-label="블린 홈오피스 체어 리클라이너 컴퓨터 의자 사진 보기">
+          <img src="covers/blin-home-office-recliner-chair-Da7sJjNn1Yf.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/3BBVWhK?af" target="_blank" rel="noopener sponsored" aria-label="블린 홈오피스 체어 리클라이너 컴퓨터 의자 오늘의집에서 보기 229,000원">
+          <span class="buy-thumb"><img src="products/blin-home-office-recliner-chair.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">블린 홈오피스 체어 리클라이너 컴퓨터 의자</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>229,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="기타">
+        <button class="reel" data-kind="reel" data-code="Daez-erpUNx" data-link="https://ozip.me/Yd3Ab2A?af" data-price="144,000원" data-name="결 한식기 시리즈 2인 세트" data-thumb="products/gyeol-korean-tableware-2person-set.png" data-fill="0" aria-label="결 한식기 시리즈 2인 세트 릴스 재생">
           <img src="covers/gyeol-korean-tableware-2person-set.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/gyeol-korean-tableware-2person-set.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/Yd3Ab2A?af" target="_blank" rel="noopener sponsored" aria-label="결 한식기 시리즈 2인 세트 오늘의집에서 보기 144,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>144,000원</b>
+          <span class="buy-thumb"><img src="products/gyeol-korean-tableware-2person-set.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">결 한식기 시리즈 2인 세트</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>144,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="러그">
-        <button class="reel" data-kind="reel" data-code="DaH8zvjpKuB" data-link="https://ozip.me/e9ud9s4?af" data-price="23,000원" aria-label="먼지없는 펫러그 논슬립 슬개골 탈구 방지 워셔블 애견매트 릴스 재생">
+      <article class="pick" data-type="reel" data-category="러그">
+        <button class="reel" data-kind="reel" data-code="DaH8zvjpKuB" data-link="https://ozip.me/e9ud9s4?af" data-price="23,000원" data-name="먼지없는 펫러그 논슬립 슬개골 탈구 방지 워셔블 애견매트" data-thumb="products/pet-rug-no-slip-washable-mat.png" data-fill="1" aria-label="먼지없는 펫러그 논슬립 슬개골 탈구 방지 워셔블 애견매트 릴스 재생">
           <img src="covers/pet-rug-no-slip-washable-mat.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch sketch--fill"><img src="products/pet-rug-no-slip-washable-mat.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/e9ud9s4?af" target="_blank" rel="noopener sponsored" aria-label="먼지없는 펫러그 논슬립 슬개골 탈구 방지 워셔블 애견매트 오늘의집에서 보기 23,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>23,000원</b>
+          <span class="buy-thumb buy-thumb--fill"><img src="products/pet-rug-no-slip-washable-mat.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">먼지없는 펫러그 논슬립 슬개골 탈구 방지 워셔블 애견매트</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>23,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="수납">
-        <button class="reel" data-kind="reel" data-code="DZtwlP_pMmy" data-link="https://ozip.me/NrWgPDF?af" data-price="109,000원" aria-label="국내생산 감각 3단 사선 오브제선반 북쉘프 릴스 재생">
+      <article class="pick" data-type="p" data-category="러그">
+        <button class="reel" data-kind="p" data-code="DZ4HMPmn_pg" data-link="https://ozip.me/e9ud9s4?af" data-price="23,000원" data-name="먼지없는 펫러그 논슬립 슬개골 탈구 방지 워셔블 애견매트" data-thumb="products/pet-rug-no-slip-washable-mat.png" data-fill="1" aria-label="먼지없는 펫러그 논슬립 슬개골 탈구 방지 워셔블 애견매트 사진 보기">
+          <img src="covers/pet-rug-no-slip-washable-mat-DZ4HMPmn_pg.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/e9ud9s4?af" target="_blank" rel="noopener sponsored" aria-label="먼지없는 펫러그 논슬립 슬개골 탈구 방지 워셔블 애견매트 오늘의집에서 보기 23,000원">
+          <span class="buy-thumb buy-thumb--fill"><img src="products/pet-rug-no-slip-washable-mat.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">먼지없는 펫러그 논슬립 슬개골 탈구 방지 워셔블 애견매트</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>23,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="수납">
+        <button class="reel" data-kind="reel" data-code="DZtwlP_pMmy" data-link="https://ozip.me/NrWgPDF?af" data-price="109,000원" data-name="국내생산 감각 3단 사선 오브제선반 북쉘프" data-thumb="products/three-tier-diagonal-object-shelf.png" data-fill="0" aria-label="국내생산 감각 3단 사선 오브제선반 북쉘프 릴스 재생">
           <img src="covers/three-tier-diagonal-object-shelf.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/three-tier-diagonal-object-shelf.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/NrWgPDF?af" target="_blank" rel="noopener sponsored" aria-label="국내생산 감각 3단 사선 오브제선반 북쉘프 오늘의집에서 보기 109,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>109,000원</b>
+          <span class="buy-thumb"><img src="products/three-tier-diagonal-object-shelf.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">국내생산 감각 3단 사선 오브제선반 북쉘프</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>109,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="테이블">
-        <button class="reel" data-kind="reel" data-code="DZkCmR2JjfY" data-link="https://ozip.me/SS9DjfF?af" data-price="348,000원" aria-label="보아스 원목 세라믹 식탁 4인용 릴스 재생">
+      <article class="pick" data-type="p" data-category="수납">
+        <button class="reel" data-kind="p" data-code="DZq3d_dH7K2" data-link="https://ozip.me/NrWgPDF?af" data-price="109,000원" data-name="국내생산 감각 3단 사선 오브제선반 북쉘프" data-thumb="products/three-tier-diagonal-object-shelf.png" data-fill="0" aria-label="국내생산 감각 3단 사선 오브제선반 북쉘프 사진 보기">
+          <img src="covers/three-tier-diagonal-object-shelf-DZq3d_dH7K2.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/NrWgPDF?af" target="_blank" rel="noopener sponsored" aria-label="국내생산 감각 3단 사선 오브제선반 북쉘프 오늘의집에서 보기 109,000원">
+          <span class="buy-thumb"><img src="products/three-tier-diagonal-object-shelf.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">국내생산 감각 3단 사선 오브제선반 북쉘프</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>109,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="테이블">
+        <button class="reel" data-kind="reel" data-code="DZkCmR2JjfY" data-link="https://ozip.me/SS9DjfF?af" data-price="348,000원" data-name="보아스 원목 세라믹 식탁 4인용" data-thumb="products/boas-wood-ceramic-dining-table-4-seater.png" data-fill="0" aria-label="보아스 원목 세라믹 식탁 4인용 릴스 재생">
           <img src="covers/boas-wood-ceramic-dining-table-4-seater.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/boas-wood-ceramic-dining-table-4-seater.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/SS9DjfF?af" target="_blank" rel="noopener sponsored" aria-label="보아스 원목 세라믹 식탁 4인용 오늘의집에서 보기 348,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>348,000원</b>
+          <span class="buy-thumb"><img src="products/boas-wood-ceramic-dining-table-4-seater.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">보아스 원목 세라믹 식탁 4인용</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>348,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="조명">
-        <button class="reel" data-kind="reel" data-code="DUKARGfklbX" data-link="https://store.ohou.se/goods/3729219?airbridge_referrer=airbridge%3Dtrue%26client_id%3D10c64037-456a-44bf-9f96-25f025635eea%26event_uuid%3D551d9e54-fbef-4d3b-bc40-7e6327cb5a78%26referrer_timestamp%3D1776429957127%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3729219%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3729219&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3729219&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3729219&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3729219" data-price="395,000원" aria-label="Kubrin lighting 360 (올 아크릴) 릴스 재생">
-          <img src="covers/kubrin-lighting-360-acrylic.jpg" alt="" loading="lazy">
-          <span class="play"></span>
-          <span class="sketch"><img src="products/kubrin-lighting-360-acrylic.png" alt="" loading="lazy"></span>
+      <article class="pick" data-type="p" data-category="테이블">
+        <button class="reel" data-kind="p" data-code="DZb7zqrH_Xt" data-link="https://ozip.me/SS9DjfF?af" data-price="348,000원" data-name="보아스 원목 세라믹 식탁 4인용" data-thumb="products/boas-wood-ceramic-dining-table-4-seater.png" data-fill="0" aria-label="보아스 원목 세라믹 식탁 4인용 사진 보기">
+          <img src="covers/boas-wood-ceramic-dining-table-4-seater-DZb7zqrH_Xt.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
         </button>
-        <a class="buy" href="https://store.ohou.se/goods/3729219?airbridge_referrer=airbridge%3Dtrue%26client_id%3D10c64037-456a-44bf-9f96-25f025635eea%26event_uuid%3D551d9e54-fbef-4d3b-bc40-7e6327cb5a78%26referrer_timestamp%3D1776429957127%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3729219%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3729219&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3729219&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3729219&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3729219" target="_blank" rel="noopener sponsored" aria-label="Kubrin lighting 360 (올 아크릴) 오늘의집에서 보기 395,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>395,000원</b>
+        <a class="buy" href="https://ozip.me/SS9DjfF?af" target="_blank" rel="noopener sponsored" aria-label="보아스 원목 세라믹 식탁 4인용 오늘의집에서 보기 348,000원">
+          <span class="buy-thumb"><img src="products/boas-wood-ceramic-dining-table-4-seater.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">보아스 원목 세라믹 식탁 4인용</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>348,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="소파">
-        <button class="reel" data-kind="reel" data-code="DTu_IDCkp4z" data-link="https://store.ohou.se/goods/3868989?airbridge_referrer=airbridge%3Dtrue%26client_id%3D81efa06f-a480-42e6-a6ea-519ef6df49c2%26event_uuid%3D980c976f-e843-42b2-ad45-1eee7e8633b4%26referrer_timestamp%3D1776430877568%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3868989%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3868989&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3868989&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3868989&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3868989" data-price="899,000원" aria-label="톰팩 모듈형 압축 3인용 패브릭 소파 베드 릴스 재생">
-          <img src="covers/tompack-modular-3-seater-sofa-bed.jpg" alt="" loading="lazy">
-          <span class="play"></span>
-          <span class="sketch"><img src="products/tompack-modular-3-seater-sofa-bed.png" alt="" loading="lazy"></span>
+      <article class="pick" data-type="p" data-category="기타">
+        <button class="reel" data-kind="p" data-code="DWq84Z5ibJP" data-link="https://ozip.me/9Stk9Ob?af" data-price="57,200원" data-name="웰니스 타월 5P" data-thumb="products/wellness-towel-5-piece-set.png" data-fill="0" aria-label="웰니스 타월 5P 사진 보기">
+          <img src="covers/wellness-towel-5-piece-set.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/9Stk9Ob?af" target="_blank" rel="noopener sponsored" aria-label="웰니스 타월 5P 오늘의집에서 보기 57,200원">
+          <span class="buy-thumb"><img src="products/wellness-towel-5-piece-set.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">웰니스 타월 5P</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>57,200원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="p" data-category="조명">
+        <button class="reel" data-kind="p" data-code="DWJq9L8ifwx" data-link="https://store.ohou.se/goods/3966961?airbridge_referrer=airbridge%3Dtrue%26client_id%3Dcc9e6f99-1ebc-427c-98cb-54f39b210b76%26event_uuid%3De5cb9b4c-2333-465e-95b4-d219ebae6ff4%26referrer_timestamp%3D1776444259031%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3966961%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_3966961&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3966961&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3966961&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3966961" data-price="145,000원" data-name="루마 LED 스탠드 와이드 책상 조명" data-thumb="products/luma-led-stand-wide-desk-lamp.png" data-fill="0" aria-label="루마 LED 스탠드 와이드 책상 조명 사진 보기">
+          <img src="covers/luma-led-stand-wide-desk-lamp-DWJq9L8ifwx.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://store.ohou.se/goods/3966961?airbridge_referrer=airbridge%3Dtrue%26client_id%3Dcc9e6f99-1ebc-427c-98cb-54f39b210b76%26event_uuid%3De5cb9b4c-2333-465e-95b4-d219ebae6ff4%26referrer_timestamp%3D1776444259031%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3966961%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_3966961&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3966961&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3966961&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3966961" target="_blank" rel="noopener sponsored" aria-label="루마 LED 스탠드 와이드 책상 조명 오늘의집에서 보기 145,000원">
+          <span class="buy-thumb"><img src="products/luma-led-stand-wide-desk-lamp.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">루마 LED 스탠드 와이드 책상 조명</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>145,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="p" data-category="수납">
+        <button class="reel" data-kind="p" data-code="DVs8M9YiXA3" data-link="https://store.ohou.se/goods/3291182?airbridge_referrer=airbridge%3Dtrue%26client_id%3D01bc942b-ef39-4e67-9a2b-3639994472c5%26event_uuid%3D1c4b03ae-4f5c-4aa0-a656-765fff4db0bd%26referrer_timestamp%3D1776444080397%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3291182%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_3291182&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3291182&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3291182&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3291182" data-price="199,000원" data-name="ON 로파이 이동식 3단 지류함 서랍장 800" data-thumb="products/on-lofi-mobile-3-tier-filing-cabinet.png" data-fill="0" aria-label="ON 로파이 이동식 3단 지류함 서랍장 800 사진 보기">
+          <img src="covers/on-lofi-mobile-3-tier-filing-cabinet-DVs8M9YiXA3.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://store.ohou.se/goods/3291182?airbridge_referrer=airbridge%3Dtrue%26client_id%3D01bc942b-ef39-4e67-9a2b-3639994472c5%26event_uuid%3D1c4b03ae-4f5c-4aa0-a656-765fff4db0bd%26referrer_timestamp%3D1776444080397%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3291182%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_3291182&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3291182&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3291182&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3291182" target="_blank" rel="noopener sponsored" aria-label="ON 로파이 이동식 3단 지류함 서랍장 800 오늘의집에서 보기 199,000원">
+          <span class="buy-thumb"><img src="products/on-lofi-mobile-3-tier-filing-cabinet.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">ON 로파이 이동식 3단 지류함 서랍장 800</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>199,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="p" data-category="소파">
+        <button class="reel" data-kind="p" data-code="DVFg4LaEsv1" data-link="https://store.ohou.se/goods/3868989?airbridge_referrer=airbridge%3Dtrue%26client_id%3D81efa06f-a480-42e6-a6ea-519ef6df49c2%26event_uuid%3D980c976f-e843-42b2-ad45-1eee7e8633b4%26referrer_timestamp%3D1776430877568%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3868989%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3868989&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3868989&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3868989&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3868989" data-price="899,000원" data-name="톰팩 모듈형 압축 3인용 패브릭 소파 베드" data-thumb="products/tompack-modular-3-seater-sofa-bed.png" data-fill="0" aria-label="톰팩 모듈형 압축 3인용 패브릭 소파 베드 사진 보기">
+          <img src="covers/tompack-modular-3-seater-sofa-bed-DVFg4LaEsv1.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
         </button>
         <a class="buy" href="https://store.ohou.se/goods/3868989?airbridge_referrer=airbridge%3Dtrue%26client_id%3D81efa06f-a480-42e6-a6ea-519ef6df49c2%26event_uuid%3D980c976f-e843-42b2-ad45-1eee7e8633b4%26referrer_timestamp%3D1776430877568%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3868989%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3868989&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3868989&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3868989&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3868989" target="_blank" rel="noopener sponsored" aria-label="톰팩 모듈형 압축 3인용 패브릭 소파 베드 오늘의집에서 보기 899,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>899,000원</b>
+          <span class="buy-thumb"><img src="products/tompack-modular-3-seater-sofa-bed.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">톰팩 모듈형 압축 3인용 패브릭 소파 베드</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>899,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="기타">
-        <button class="reel" data-kind="reel" data-code="DNkoBprT947" data-link="https://store.ohou.se/goods/2226337" data-price="54,000원" aria-label="리얼터치 극락조 조화 나무 릴스 재생">
+      <article class="pick" data-type="reel" data-category="조명">
+        <button class="reel" data-kind="reel" data-code="DUKARGfklbX" data-link="https://store.ohou.se/goods/3729219?airbridge_referrer=airbridge%3Dtrue%26client_id%3D10c64037-456a-44bf-9f96-25f025635eea%26event_uuid%3D551d9e54-fbef-4d3b-bc40-7e6327cb5a78%26referrer_timestamp%3D1776429957127%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3729219%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3729219&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3729219&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3729219&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3729219" data-price="395,000원" data-name="Kubrin lighting 360 (올 아크릴)" data-thumb="products/kubrin-lighting-360-acrylic.png" data-fill="0" aria-label="Kubrin lighting 360 (올 아크릴) 릴스 재생">
+          <img src="covers/kubrin-lighting-360-acrylic.jpg" alt="" loading="lazy">
+          <span class="play"></span>
+        </button>
+        <a class="buy" href="https://store.ohou.se/goods/3729219?airbridge_referrer=airbridge%3Dtrue%26client_id%3D10c64037-456a-44bf-9f96-25f025635eea%26event_uuid%3D551d9e54-fbef-4d3b-bc40-7e6327cb5a78%26referrer_timestamp%3D1776429957127%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3729219%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3729219&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3729219&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3729219&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3729219" target="_blank" rel="noopener sponsored" aria-label="Kubrin lighting 360 (올 아크릴) 오늘의집에서 보기 395,000원">
+          <span class="buy-thumb"><img src="products/kubrin-lighting-360-acrylic.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">Kubrin lighting 360 (올 아크릴)</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>395,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="소파">
+        <button class="reel" data-kind="reel" data-code="DTu_IDCkp4z" data-link="https://store.ohou.se/goods/3868989?airbridge_referrer=airbridge%3Dtrue%26client_id%3D81efa06f-a480-42e6-a6ea-519ef6df49c2%26event_uuid%3D980c976f-e843-42b2-ad45-1eee7e8633b4%26referrer_timestamp%3D1776430877568%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3868989%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3868989&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3868989&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3868989&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3868989" data-price="899,000원" data-name="톰팩 모듈형 압축 3인용 패브릭 소파 베드" data-thumb="products/tompack-modular-3-seater-sofa-bed.png" data-fill="0" aria-label="톰팩 모듈형 압축 3인용 패브릭 소파 베드 릴스 재생">
+          <img src="covers/tompack-modular-3-seater-sofa-bed.jpg" alt="" loading="lazy">
+          <span class="play"></span>
+        </button>
+        <a class="buy" href="https://store.ohou.se/goods/3868989?airbridge_referrer=airbridge%3Dtrue%26client_id%3D81efa06f-a480-42e6-a6ea-519ef6df49c2%26event_uuid%3D980c976f-e843-42b2-ad45-1eee7e8633b4%26referrer_timestamp%3D1776430877568%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3868989%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3868989&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3868989&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3868989&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3868989" target="_blank" rel="noopener sponsored" aria-label="톰팩 모듈형 압축 3인용 패브릭 소파 베드 오늘의집에서 보기 899,000원">
+          <span class="buy-thumb"><img src="products/tompack-modular-3-seater-sofa-bed.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">톰팩 모듈형 압축 3인용 패브릭 소파 베드</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>899,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="p" data-category="테이블">
+        <button class="reel" data-kind="p" data-code="DRQhKiUkvvr" data-link="https://store.ohou.se/goods/3785679?airbridge_referrer=airbridge%3Dtrue%26client_id%3D6ca7ca20-da5f-4c81-aaf6-e7441ae2c7a1%26event_uuid%3D169ce9ce-e1a5-4508-9033-d3fd4d4cc5d7%26referrer_timestamp%3D1776444515658%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3785679%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_3785679&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3785679&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3785679&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3785679" data-price="98,000원" data-name="레가 원목 책상 수납 식탁 테이블" data-thumb="products/rega-wooden-dining-table-storage.png" data-fill="0" aria-label="레가 원목 책상 수납 식탁 테이블 사진 보기">
+          <img src="covers/rega-wooden-dining-table-storage-DRQhKiUkvvr.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://store.ohou.se/goods/3785679?airbridge_referrer=airbridge%3Dtrue%26client_id%3D6ca7ca20-da5f-4c81-aaf6-e7441ae2c7a1%26event_uuid%3D169ce9ce-e1a5-4508-9033-d3fd4d4cc5d7%26referrer_timestamp%3D1776444515658%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3785679%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_3785679&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3785679&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3785679&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3785679" target="_blank" rel="noopener sponsored" aria-label="레가 원목 책상 수납 식탁 테이블 오늘의집에서 보기 98,000원">
+          <span class="buy-thumb"><img src="products/rega-wooden-dining-table-storage.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">레가 원목 책상 수납 식탁 테이블</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>98,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="p" data-category="테이블">
+        <button class="reel" data-kind="p" data-code="DO2g_vBjqH7" data-link="https://store.ohou.se/goods/3631668?airbridge_referrer=airbridge%3Dtrue%26client_id%3D5eefc34e-9718-46d6-9bd0-ca01e768eed0%26event_uuid%3D57851d94-3db5-4395-ab53-48d8048c220c%26referrer_timestamp%3D1776445117173%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3631668%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_3631668&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3631668&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3631668&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3631668" data-price="149,000원" data-name="라운디 1200/1400 코너형 컴퓨터 책상+책장 데스크 파티션 세트" data-thumb="products/roundy-corner-computer-desk-bookshelf.png" data-fill="0" aria-label="라운디 1200/1400 코너형 컴퓨터 책상+책장 데스크 파티션 세트 사진 보기">
+          <img src="covers/roundy-corner-computer-desk-bookshelf-DO2g_vBjqH7.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://store.ohou.se/goods/3631668?airbridge_referrer=airbridge%3Dtrue%26client_id%3D5eefc34e-9718-46d6-9bd0-ca01e768eed0%26event_uuid%3D57851d94-3db5-4395-ab53-48d8048c220c%26referrer_timestamp%3D1776445117173%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3631668%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_3631668&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3631668&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3631668&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3631668" target="_blank" rel="noopener sponsored" aria-label="라운디 1200/1400 코너형 컴퓨터 책상+책장 데스크 파티션 세트 오늘의집에서 보기 149,000원">
+          <span class="buy-thumb"><img src="products/roundy-corner-computer-desk-bookshelf.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">라운디 1200/1400 코너형 컴퓨터 책상+책장 데스크 파티션 세트</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>149,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="기타">
+        <button class="reel" data-kind="reel" data-code="DNkoBprT947" data-link="https://store.ohou.se/goods/2226337" data-price="54,000원" data-name="리얼터치 극락조 조화 나무" data-thumb="products/realtouch-paradise-bird-artificial-flower.png" data-fill="0" aria-label="리얼터치 극락조 조화 나무 릴스 재생">
           <img src="covers/realtouch-paradise-bird-artificial-flower.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/realtouch-paradise-bird-artificial-flower.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://store.ohou.se/goods/2226337" target="_blank" rel="noopener sponsored" aria-label="리얼터치 극락조 조화 나무 오늘의집에서 보기 54,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>54,000원</b>
+          <span class="buy-thumb"><img src="products/realtouch-paradise-bird-artificial-flower.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">리얼터치 극락조 조화 나무</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>54,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="기타">
-        <button class="reel" data-kind="reel" data-code="DNVqSyRT1as" data-link="https://store.ohou.se/goods/3475957?airbridge_referrer=airbridge%3Dtrue%26client_id%3Db6797bea-04a6-4a52-805d-f7613a653e18%26event_uuid%3D26e56f4f-9f81-498e-9ef0-0c0e5107c475%26referrer_timestamp%3D1776435275019%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3475957%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3475957&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3475957&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957" data-price="89,000원" aria-label="우드 룸 디바이더 공간분리 가벽 파티션 스크린 릴스 재생">
+      <article class="pick" data-type="reel" data-category="기타">
+        <button class="reel" data-kind="reel" data-code="DNVqSyRT1as" data-link="https://store.ohou.se/goods/3475957?airbridge_referrer=airbridge%3Dtrue%26client_id%3Db6797bea-04a6-4a52-805d-f7613a653e18%26event_uuid%3D26e56f4f-9f81-498e-9ef0-0c0e5107c475%26referrer_timestamp%3D1776435275019%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3475957%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3475957&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3475957&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957" data-price="89,000원" data-name="우드 룸 디바이더 공간분리 가벽 파티션 스크린" data-thumb="products/wood-room-divider-partition-screen.png" data-fill="0" aria-label="우드 룸 디바이더 공간분리 가벽 파티션 스크린 릴스 재생">
           <img src="covers/wood-room-divider-partition-screen.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/wood-room-divider-partition-screen.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://store.ohou.se/goods/3475957?airbridge_referrer=airbridge%3Dtrue%26client_id%3Db6797bea-04a6-4a52-805d-f7613a653e18%26event_uuid%3D26e56f4f-9f81-498e-9ef0-0c0e5107c475%26referrer_timestamp%3D1776435275019%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3475957%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3475957&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3475957&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957" target="_blank" rel="noopener sponsored" aria-label="우드 룸 디바이더 공간분리 가벽 파티션 스크린 오늘의집에서 보기 89,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>89,000원</b>
+          <span class="buy-thumb"><img src="products/wood-room-divider-partition-screen.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">우드 룸 디바이더 공간분리 가벽 파티션 스크린</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>89,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="소파">
-        <button class="reel" data-kind="reel" data-code="DM9u7kqTT4z" data-link="https://store.ohou.se/goods/2354274?airbridge_referrer=airbridge%3Dtrue%26client_id%3D22fb8051-b881-4f3c-9a82-9997a3c9a17b%26event_uuid%3D5b13ea31-69e2-4e50-bb02-2cdfb44242c9%26referrer_timestamp%3D1776444373140%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2354274%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_2354274&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_2354274&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2354274&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2354274" data-price="185,220원" aria-label="앰보 1인 빈백소파 LS026 릴스 재생">
+      <article class="pick" data-type="p" data-category="기타">
+        <button class="reel" data-kind="p" data-code="DNM4k_jzNJ7" data-link="https://store.ohou.se/goods/3475957?airbridge_referrer=airbridge%3Dtrue%26client_id%3Db6797bea-04a6-4a52-805d-f7613a653e18%26event_uuid%3D26e56f4f-9f81-498e-9ef0-0c0e5107c475%26referrer_timestamp%3D1776435275019%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3475957%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3475957&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3475957&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957" data-price="89,000원" data-name="우드 룸 디바이더 공간분리 가벽 파티션 스크린" data-thumb="products/wood-room-divider-partition-screen.png" data-fill="0" aria-label="우드 룸 디바이더 공간분리 가벽 파티션 스크린 사진 보기">
+          <img src="covers/wood-room-divider-partition-screen-DNM4k_jzNJ7.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://store.ohou.se/goods/3475957?airbridge_referrer=airbridge%3Dtrue%26client_id%3Db6797bea-04a6-4a52-805d-f7613a653e18%26event_uuid%3D26e56f4f-9f81-498e-9ef0-0c0e5107c475%26referrer_timestamp%3D1776435275019%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_3475957%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_3475957&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_3475957&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F3475957" target="_blank" rel="noopener sponsored" aria-label="우드 룸 디바이더 공간분리 가벽 파티션 스크린 오늘의집에서 보기 89,000원">
+          <span class="buy-thumb"><img src="products/wood-room-divider-partition-screen.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">우드 룸 디바이더 공간분리 가벽 파티션 스크린</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>89,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="소파">
+        <button class="reel" data-kind="reel" data-code="DM9u7kqTT4z" data-link="https://store.ohou.se/goods/2354274?airbridge_referrer=airbridge%3Dtrue%26client_id%3D22fb8051-b881-4f3c-9a82-9997a3c9a17b%26event_uuid%3D5b13ea31-69e2-4e50-bb02-2cdfb44242c9%26referrer_timestamp%3D1776444373140%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2354274%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_2354274&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_2354274&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2354274&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2354274" data-price="185,220원" data-name="앰보 1인 빈백소파 LS026" data-thumb="products/ambo-1seater-beanbag-sofa.png" data-fill="0" aria-label="앰보 1인 빈백소파 LS026 릴스 재생">
           <img src="covers/ambo-1seater-beanbag-sofa.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/ambo-1seater-beanbag-sofa.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://store.ohou.se/goods/2354274?airbridge_referrer=airbridge%3Dtrue%26client_id%3D22fb8051-b881-4f3c-9a82-9997a3c9a17b%26event_uuid%3D5b13ea31-69e2-4e50-bb02-2cdfb44242c9%26referrer_timestamp%3D1776444373140%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2354274%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_2354274&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_2354274&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2354274&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2354274" target="_blank" rel="noopener sponsored" aria-label="앰보 1인 빈백소파 LS026 오늘의집에서 보기 185,220원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>185,220원</b>
+          <span class="buy-thumb"><img src="products/ambo-1seater-beanbag-sofa.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">앰보 1인 빈백소파 LS026</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>185,220원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="수납">
-        <button class="reel" data-kind="reel" data-code="DM1eeAXTqt0" data-link="https://ozip.me/MO5mzjG?af" data-price="219,000원" aria-label="심플리 3단 수납장 BC120 릴스 재생">
+      <article class="pick" data-type="p" data-category="소파">
+        <button class="reel" data-kind="p" data-code="DM4MMaXTiHv" data-link="https://store.ohou.se/goods/2354274?airbridge_referrer=airbridge%3Dtrue%26client_id%3D22fb8051-b881-4f3c-9a82-9997a3c9a17b%26event_uuid%3D5b13ea31-69e2-4e50-bb02-2cdfb44242c9%26referrer_timestamp%3D1776444373140%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2354274%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_2354274&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_2354274&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2354274&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2354274" data-price="185,220원" data-name="앰보 1인 빈백소파 LS026" data-thumb="products/ambo-1seater-beanbag-sofa.png" data-fill="0" aria-label="앰보 1인 빈백소파 LS026 사진 보기">
+          <img src="covers/ambo-1seater-beanbag-sofa-DM4MMaXTiHv.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://store.ohou.se/goods/2354274?airbridge_referrer=airbridge%3Dtrue%26client_id%3D22fb8051-b881-4f3c-9a82-9997a3c9a17b%26event_uuid%3D5b13ea31-69e2-4e50-bb02-2cdfb44242c9%26referrer_timestamp%3D1776444373140%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2354274%26term%3D20260418%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260418&amp;utm_content=Production_2354274&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260418&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_2354274&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2354274&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2354274" target="_blank" rel="noopener sponsored" aria-label="앰보 1인 빈백소파 LS026 오늘의집에서 보기 185,220원">
+          <span class="buy-thumb"><img src="products/ambo-1seater-beanbag-sofa.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">앰보 1인 빈백소파 LS026</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>185,220원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="수납">
+        <button class="reel" data-kind="reel" data-code="DM1eeAXTqt0" data-link="https://ozip.me/MO5mzjG?af" data-price="219,000원" data-name="심플리 3단 수납장 BC120" data-thumb="products/simply-3-tier-storage-cabinet-bc120.png" data-fill="0" aria-label="심플리 3단 수납장 BC120 릴스 재생">
           <img src="covers/simply-3-tier-storage-cabinet-bc120.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/simply-3-tier-storage-cabinet-bc120.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/MO5mzjG?af" target="_blank" rel="noopener sponsored" aria-label="심플리 3단 수납장 BC120 오늘의집에서 보기 219,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>219,000원</b>
+          <span class="buy-thumb"><img src="products/simply-3-tier-storage-cabinet-bc120.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">심플리 3단 수납장 BC120</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>219,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="의자">
-        <button class="reel" data-kind="reel" data-code="DHhzeQDzYbf" data-link="https://store.ohou.se/goods/2987226?airbridge_referrer=airbridge%3Dtrue%26client_id%3Dc450e3d4-cdc1-4f8a-b594-23f17647d5e5%26event_uuid%3Dc7dd6b5e-6958-40aa-8e71-eb81a65339a8%26referrer_timestamp%3D1776436801038%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2987226%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_2987226&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_2987226&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226" data-price="650,000원" aria-label="LEO ARMCHAIR 의자 릴스 재생">
+      <article class="pick" data-type="reel" data-category="의자">
+        <button class="reel" data-kind="reel" data-code="DHhzeQDzYbf" data-link="https://store.ohou.se/goods/2987226?airbridge_referrer=airbridge%3Dtrue%26client_id%3Dc450e3d4-cdc1-4f8a-b594-23f17647d5e5%26event_uuid%3Dc7dd6b5e-6958-40aa-8e71-eb81a65339a8%26referrer_timestamp%3D1776436801038%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2987226%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_2987226&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_2987226&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226" data-price="650,000원" data-name="LEO ARMCHAIR 의자" data-thumb="products/leo-armchair.png" data-fill="0" aria-label="LEO ARMCHAIR 의자 릴스 재생">
           <img src="covers/leo-armchair.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/leo-armchair.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://store.ohou.se/goods/2987226?airbridge_referrer=airbridge%3Dtrue%26client_id%3Dc450e3d4-cdc1-4f8a-b594-23f17647d5e5%26event_uuid%3Dc7dd6b5e-6958-40aa-8e71-eb81a65339a8%26referrer_timestamp%3D1776436801038%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2987226%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_2987226&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_2987226&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226" target="_blank" rel="noopener sponsored" aria-label="LEO ARMCHAIR 의자 오늘의집에서 보기 650,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>650,000원</b>
+          <span class="buy-thumb"><img src="products/leo-armchair.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">LEO ARMCHAIR 의자</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>650,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="러그">
-        <button class="reel" data-kind="reel" data-code="DHhzeQDzYbf" data-link="https://ozip.me/ODej73h?af" data-price="42,000원" aria-label="투톤샌드 워셔블 먼지없는 대형 단모 러그 릴스 재생">
+      <article class="pick" data-type="reel" data-category="러그">
+        <button class="reel" data-kind="reel" data-code="DHhzeQDzYbf" data-link="https://ozip.me/ODej73h?af" data-price="42,000원" data-name="투톤샌드 워셔블 먼지없는 대형 단모 러그" data-thumb="products/two-tone-sand-washable-large-rug.png" data-fill="1" aria-label="투톤샌드 워셔블 먼지없는 대형 단모 러그 릴스 재생">
           <img src="covers/two-tone-sand-washable-large-rug.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch sketch--fill"><img src="products/two-tone-sand-washable-large-rug.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/ODej73h?af" target="_blank" rel="noopener sponsored" aria-label="투톤샌드 워셔블 먼지없는 대형 단모 러그 오늘의집에서 보기 42,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>42,000원</b>
+          <span class="buy-thumb buy-thumb--fill"><img src="products/two-tone-sand-washable-large-rug.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">투톤샌드 워셔블 먼지없는 대형 단모 러그</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>42,000원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="기타">
-        <button class="reel" data-kind="reel" data-code="DEGwyYCz0HY" data-link="https://ozip.me/z7x7c9N?af" data-price="42,900원" aria-label="울트라 소프트 슈퍼퍼지 양면 부클 니트 블랭킷 릴스 재생">
+      <article class="pick" data-type="reel" data-category="기타">
+        <button class="reel" data-kind="reel" data-code="DEGwyYCz0HY" data-link="https://ozip.me/z7x7c9N?af" data-price="42,900원" data-name="울트라 소프트 슈퍼퍼지 양면 부클 니트 블랭킷" data-thumb="products/ultra-soft-super-fuzzy-bucket-blanket.png" data-fill="0" aria-label="울트라 소프트 슈퍼퍼지 양면 부클 니트 블랭킷 릴스 재생">
           <img src="covers/ultra-soft-super-fuzzy-bucket-blanket.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/ultra-soft-super-fuzzy-bucket-blanket.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/z7x7c9N?af" target="_blank" rel="noopener sponsored" aria-label="울트라 소프트 슈퍼퍼지 양면 부클 니트 블랭킷 오늘의집에서 보기 42,900원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>42,900원</b>
+          <span class="buy-thumb"><img src="products/ultra-soft-super-fuzzy-bucket-blanket.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">울트라 소프트 슈퍼퍼지 양면 부클 니트 블랭킷</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>42,900원</b></span>
+          </span>
         </a>
       </article>
-      <article class="pick" data-category="테이블">
-        <button class="reel" data-kind="reel" data-code="DB_QVHGpZ_R" data-link="https://ozip.me/5IirJNx?af" data-price="149,000원" aria-label="콰트로에어 홈오피스 컴퓨터책상 800~2000 릴스 재생">
+      <article class="pick" data-type="p" data-category="의자">
+        <button class="reel" data-kind="p" data-code="DDa9Z0-TsdJ" data-link="https://store.ohou.se/goods/2987226?airbridge_referrer=airbridge%3Dtrue%26client_id%3Dc450e3d4-cdc1-4f8a-b594-23f17647d5e5%26event_uuid%3Dc7dd6b5e-6958-40aa-8e71-eb81a65339a8%26referrer_timestamp%3D1776436801038%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2987226%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_2987226&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_2987226&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226" data-price="650,000원" data-name="LEO ARMCHAIR 의자" data-thumb="products/leo-armchair.png" data-fill="0" aria-label="LEO ARMCHAIR 의자 사진 보기">
+          <img src="covers/leo-armchair-DDa9Z0-TsdJ.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://store.ohou.se/goods/2987226?airbridge_referrer=airbridge%3Dtrue%26client_id%3Dc450e3d4-cdc1-4f8a-b594-23f17647d5e5%26event_uuid%3Dc7dd6b5e-6958-40aa-8e71-eb81a65339a8%26referrer_timestamp%3D1776436801038%26channel%3Daffiliate%26campaign%3Dbrand_affiliate%26ad_group%3D19149613%26ad_creative%3D23748%26content%3DProduction_2987226%26term%3D20260417%26sub_id_2%3Daffiliate%26sub_id_3%3Dinorganic&amp;utm_source=affiliate&amp;utm_campaign=brand_affiliate&amp;utm_term=20260417&amp;utm_content=Production_2987226&amp;channel=affiliate&amp;sub_id_2=affiliate&amp;sub_id_3=inorganic&amp;campaign=brand_affiliate&amp;term=20260417&amp;ad_creative=23748&amp;ad_group=19149613&amp;content=Production_2987226&amp;deeplink_url=ohouseapp%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226&amp;fallback_desktop=https%3A%2F%2Fstore.ohou.se%2Fgoods%2F2987226" target="_blank" rel="noopener sponsored" aria-label="LEO ARMCHAIR 의자 오늘의집에서 보기 650,000원">
+          <span class="buy-thumb"><img src="products/leo-armchair.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">LEO ARMCHAIR 의자</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>650,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="p" data-category="러그">
+        <button class="reel" data-kind="p" data-code="DCnhvJezqzd" data-link="https://ozip.me/ODej73h?af" data-price="42,000원" data-name="투톤샌드 워셔블 먼지없는 대형 단모 러그" data-thumb="products/two-tone-sand-washable-large-rug.png" data-fill="1" aria-label="투톤샌드 워셔블 먼지없는 대형 단모 러그 사진 보기">
+          <img src="covers/two-tone-sand-washable-large-rug-DCnhvJezqzd.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/ODej73h?af" target="_blank" rel="noopener sponsored" aria-label="투톤샌드 워셔블 먼지없는 대형 단모 러그 오늘의집에서 보기 42,000원">
+          <span class="buy-thumb buy-thumb--fill"><img src="products/two-tone-sand-washable-large-rug.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">투톤샌드 워셔블 먼지없는 대형 단모 러그</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>42,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="reel" data-category="테이블">
+        <button class="reel" data-kind="reel" data-code="DB_QVHGpZ_R" data-link="https://ozip.me/5IirJNx?af" data-price="149,000원" data-name="콰트로에어 홈오피스 컴퓨터책상 800~2000" data-thumb="products/quattro-air-home-office-computer-desk.png" data-fill="0" aria-label="콰트로에어 홈오피스 컴퓨터책상 800~2000 릴스 재생">
           <img src="covers/quattro-air-home-office-computer-desk.jpg" alt="" loading="lazy">
           <span class="play"></span>
-          <span class="sketch"><img src="products/quattro-air-home-office-computer-desk.png" alt="" loading="lazy"></span>
         </button>
         <a class="buy" href="https://ozip.me/5IirJNx?af" target="_blank" rel="noopener sponsored" aria-label="콰트로에어 홈오피스 컴퓨터책상 800~2000 오늘의집에서 보기 149,000원">
-          <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt=""></span>
-          <span class="buy-go">에서 보기</span>
-          <b>149,000원</b>
+          <span class="buy-thumb"><img src="products/quattro-air-home-office-computer-desk.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">콰트로에어 홈오피스 컴퓨터책상 800~2000</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>149,000원</b></span>
+          </span>
+        </a>
+      </article>
+      <article class="pick" data-type="p" data-category="테이블">
+        <button class="reel" data-kind="p" data-code="DB-M2KkzTiz" data-link="https://ozip.me/5IirJNx?af" data-price="149,000원" data-name="콰트로에어 홈오피스 컴퓨터책상 800~2000" data-thumb="products/quattro-air-home-office-computer-desk.png" data-fill="0" aria-label="콰트로에어 홈오피스 컴퓨터책상 800~2000 사진 보기">
+          <img src="covers/quattro-air-home-office-computer-desk-DB-M2KkzTiz.jpg" alt="" loading="lazy">
+          <span class="stack"></span>
+        </button>
+        <a class="buy" href="https://ozip.me/5IirJNx?af" target="_blank" rel="noopener sponsored" aria-label="콰트로에어 홈오피스 컴퓨터책상 800~2000 오늘의집에서 보기 149,000원">
+          <span class="buy-thumb"><img src="products/quattro-air-home-office-computer-desk.png" alt="" loading="lazy"></span>
+          <span class="buy-text">
+            <span class="buy-name">콰트로에어 홈오피스 컴퓨터책상 800~2000</span>
+            <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b>149,000원</b></span>
+          </span>
         </a>
       </article>
     </div>
+    <p class="empty" id="none" hidden>아직 올라온 제품이 없어요.</p>
   </main>
 
   <div class="modal" id="modal">
     <button class="close" id="close" aria-label="닫기">✕</button>
     <iframe class="player" id="player" title="인스타그램 게시물" allow="autoplay; encrypted-media; fullscreen" src="about:blank"></iframe>
     <a class="buy" id="m-buy" href="#" target="_blank" rel="noopener sponsored">
-      <span class="buy-brand"><img src="images/todayhouse_nobg.png" alt="오늘의집"></span>
-      <span class="buy-go">에서 보기</span>
-      <b id="m-price"></b>
+      <span class="buy-thumb" id="m-thumb"><img id="m-img" src="" alt=""></span>
+      <span class="buy-text">
+        <span class="buy-name" id="m-name"></span>
+        <span class="buy-price"><img src="images/ohouse_icon.png" alt="오늘의집"><b id="m-price"></b></span>
+      </span>
     </a>
   </div>
 
@@ -645,6 +1033,9 @@
         player.src = 'https://www.instagram.com/' + d.kind + '/' + d.code + '/embed/';
         mBuy.href = d.link;
         mPrice.textContent = d.price;
+        document.getElementById('m-name').textContent = d.name;
+        document.getElementById('m-img').src = d.thumb;
+        document.getElementById('m-thumb').classList.toggle('buy-thumb--fill', d.fill === '1');
         modal.classList.add('open');
       });
     });
@@ -653,16 +1044,39 @@
     modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-    document.querySelectorAll('.tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        const f = tab.dataset.filter;
-        document.querySelectorAll('.pick').forEach(p => {
-          p.classList.toggle('hidden', f !== '전체' && p.dataset.category !== f);
-        });
+    const view = {
+      type: (document.querySelector('.type.active') || {dataset: {}}).dataset.type,
+      cat: '전체',
+    };
+
+    function applyView() {
+      const picks = [...document.querySelectorAll('.pick')];
+      const ofType = picks.filter(p => p.dataset.type === view.type);
+      // 지금 탭에 없는 분류는 숨기고, 개수를 다시 셉니다
+      document.querySelectorAll('.tab').forEach(t => {
+        const f = t.dataset.filter;
+        const n = f === '전체' ? ofType.length : ofType.filter(p => p.dataset.category === f).length;
+        t.querySelector('span').textContent = n;
+        t.classList.toggle('hidden', f !== '전체' && n === 0);
+        if (f === view.cat && n === 0) view.cat = '전체';
       });
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.filter === view.cat));
+      document.querySelectorAll('.type').forEach(t => t.classList.toggle('active', t.dataset.type === view.type));
+      picks.forEach(p => {
+        const show = p.dataset.type === view.type && (view.cat === '전체' || p.dataset.category === view.cat);
+        p.classList.toggle('hidden', !show);
+      });
+      const none = document.getElementById('none');
+      if (none) none.hidden = ofType.length > 0;
+    }
+
+    document.querySelectorAll('.type').forEach(t => {
+      t.addEventListener('click', () => { view.type = t.dataset.type; view.cat = '전체'; applyView(); });
     });
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => { view.cat = t.dataset.filter; applyView(); });
+    });
+    applyView();
   </script>
 </body>
 </html>
