@@ -47,7 +47,7 @@ def remove_bg(img: Image.Image) -> Image.Image:
     return rgba
 
 
-def sketch_effect(img_path: str) -> Image.Image:
+def sketch_effect(img_path: str, keep_bg: bool = False) -> Image.Image:
     """
     Color watercolor + pencil sketch with transparent background.
     Returns RGBA image with product cutout on transparent bg.
@@ -101,6 +101,9 @@ def sketch_effect(img_path: str) -> Image.Image:
     result = Image.fromarray(result_arr)
 
     # 6. Background removal via birefnet neural net
+    #    keep_bg: 러그처럼 바닥에 깔린 제품은 배경을 지우면 제품이 사라지므로 장면 그대로 둡니다
+    if keep_bg:
+        return result.convert("RGBA")
     try:
         from rembg import remove as rembg_remove
         cutout = rembg_remove(img, session=_get_rembg_session())
@@ -115,10 +118,10 @@ def sketch_effect(img_path: str) -> Image.Image:
         return result_rgba
 
 
-def save_sketch(input_path: str, output_path: str) -> str:
+def save_sketch(input_path: str, output_path: str, keep_bg: bool = False) -> str:
     """Apply sketch effect and save as transparent PNG. Returns output_path."""
     print(f"[renderer] 스케치 효과 적용: {input_path}")
-    sketch = sketch_effect(input_path)
+    sketch = sketch_effect(input_path, keep_bg=keep_bg)
     sketch.save(output_path, "PNG", optimize=True)
     print(f"[renderer] 저장 완료: {output_path}")
     return output_path

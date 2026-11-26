@@ -11,3 +11,11 @@ node_modules/
 
 # Generated outputs
 products.json
+
+# Link-intake tool
+intake_cache/
+intake_state.json
+
+# Mockups
+mock-assets/
+mock-reels*.html

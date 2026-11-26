@@ -432,6 +432,7 @@ async function scrapeCoupang(page) {
   }
 
   const browser = await chromium.launch({
+    channel: 'chrome',   // 설치된 Chrome 사용 (Playwright 전용 브라우저 다운로드 불필요)
     headless: true,
     args: [
       '--disable-blink-features=AutomationControlled',

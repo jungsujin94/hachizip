@@ -5,6 +5,10 @@ Usage:
   python pipeline.py https://www.ohou.se/products/XXXXX
   python pipeline.py https://www.coupang.com/vp/products/XXXXX
   python pipeline.py --ohouse URL --coupang URL
+
+릴스까지 한 번에 (페이지에는 릴스가 연결된 제품만 나옵니다):
+  python pipeline.py 오늘의집_큐레이터_링크 --reel 인스타그램_게시물_URL
+  python pipeline.py 오늘의집_큐레이터_링크 --reel 인스타그램_게시물_URL --publish
 """
 
 import sys
@@ -159,6 +163,17 @@ def main():
     args = sys.argv[1:]
     ohouse_url = None
     coupang_url = None
+    reel_url = None
+    publish = "--publish" in args
+    if publish:
+        args.remove("--publish")
+    opts = {}
+    for flag in ("--reel", "--reel-date", "--note"):
+        if flag in args:
+            idx = args.index(flag)
+            opts[flag] = args[idx + 1]
+            del args[idx:idx + 2]
+    reel_url = opts.get("--reel")
 
     if "--ohouse" in args:
         idx = args.index("--ohouse")
@@ -178,6 +193,9 @@ def main():
             coupang_url = url
         else:
             ohouse_url = url
+
+    # Keep the link exactly as 오늘의집 issued it — that is what the buy button uses
+    ohouse_share_url = ohouse_url
 
     # Resolve shortened URLs
     if ohouse_url:
@@ -215,14 +233,25 @@ def main():
     img_urls = data.get("imageUrls", [])
     sketch_path = PRODUCTS_DIR / f"{slug}.png"
 
+    is_scene = meta.get("category") == "러그"
     if img_urls:
-        best_bytes = pick_best_image(img_urls)
+        if is_scene:
+            # 러그는 배경 제거 점수로 고르면 모델·소파가 뽑히므로 대표 사진을 그대로 씁니다
+            _, best_bytes = _score_image(img_urls[0])
+        else:
+            best_bytes = pick_best_image(img_urls)
         if best_bytes:
             with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tmp:
                 tmp_path = Path(tmp.name)
             try:
-                tmp_path.write_bytes(best_bytes)
-                save_sketch(str(tmp_path), str(sketch_path))
+                if is_scene:
+                    im = Image.open(BytesIO(best_bytes)).convert("RGB")
+                    side = min(im.size)
+                    left, top = (im.width - side) // 2, (im.height - side) // 2
+                    im.crop((left, top, left + side, top + side)).save(tmp_path, "JPEG", quality=92)
+                else:
+                    tmp_path.write_bytes(best_bytes)
+                save_sketch(str(tmp_path), str(sketch_path), keep_bg=is_scene)
             finally:
                 tmp_path.unlink(missing_ok=True)
         else:
@@ -250,11 +279,21 @@ def main():
         "brand": data.get("brand", ""),
         "category": meta.get("category", "기타"),
         "image": f"products/{slug}.png" if sketch_path else "",
+        "image_fill": bool(sketch_path) and is_scene,
         "ohouse_url": ohouse_url or "",
+        "ohouse_share_url": ohouse_share_url or "",
         "coupang_url": coupang_url or "",
         "ohouse_price": ohouse_price,
         "coupang_price": coupang_price,
     }
+
+    # Attach the Instagram post: cover image + 3 benefit bullets
+    if reel_url:
+        from reel import attach
+        print(f"[pipeline] 릴스 연결 중: {reel_url}")
+        if opts.get("--reel-date"):
+            product["reel_date"] = opts["--reel-date"]
+        attach(product, reel_url, data, note=opts.get("--note", ""))
 
     # Upsert into products.json
     products = load_products()
@@ -275,6 +314,14 @@ def main():
     print("[pipeline] index.html 생성 중...")
     generate_page(products)
     print("[pipeline] 완료! → index.html")
+
+    if publish:
+        print("[pipeline] GitHub Pages 배포 중...")
+        root = Path(__file__).parent
+        subprocess.run(["git", "add", "index.html", "products", "covers", "images"], cwd=root, check=True)
+        subprocess.run(["git", "commit", "-m", f"Add {product['name_ko']}"], cwd=root, check=True)
+        subprocess.run(["git", "push"], cwd=root, check=True)
+        print("[pipeline] 배포 완료")
 
 
 if __name__ == "__main__":
