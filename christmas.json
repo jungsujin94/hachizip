@@ -1,0 +1,138 @@
+{
+  "title": "크리스마스 집들이 준비물",
+  "reel_url": "",
+  "items": [
+    {
+      "no": 1,
+      "store": "modernhouse",
+      "name": "눈꽃 자수 체크 테이블러너 35×170",
+      "option": "",
+      "price": "15,900원",
+      "regular": "",
+      "point": "레드 체크에 눈꽃 자수, 깔기만 하면 크리스마스 테이블",
+      "emoji": "❄️",
+      "link": "https://modernhouse.elandmall.co.kr/i/item?itemNo=2410548049",
+      "image": "images/christmas/01.jpg"
+    },
+    {
+      "no": 2,
+      "store": "ohouse",
+      "name": "크리스마스 홈파티 와인커버&모자 세트",
+      "option": "레드",
+      "price": "6,320원",
+      "regular": "7,900원",
+      "point": "고양이 니트 스웨터를 입힌 와인병 + 산타 모자",
+      "emoji": "🍷",
+      "link": "https://ozip.me/EsVtlup?af",
+      "image": "images/christmas/02.jpg"
+    },
+    {
+      "no": 3,
+      "store": "ohouse",
+      "name": "크리스마스 홈파티 와인커버&모자 세트",
+      "option": "아이보리",
+      "price": "6,320원",
+      "regular": "7,900원",
+      "point": "MERRY MERRY MERRY 자수 화이트 스웨터",
+      "emoji": "🧶",
+      "link": "https://ozip.me/EsVtlup?af",
+      "image": "images/christmas/03.jpg"
+    },
+    {
+      "no": 4,
+      "store": "traders",
+      "name": "언더우드 피노누아 750ml",
+      "option": "",
+      "price": "",
+      "regular": "",
+      "point": "가볍고 과일향 좋은 오리건 피노누아",
+      "emoji": "🍷",
+      "link": "",
+      "image": ""
+    },
+    {
+      "no": 5,
+      "store": "ikea",
+      "name": "HILDEGUN 힐데군 티타월 레드 45x60cm",
+      "option": "",
+      "price": "1,000원",
+      "regular": "",
+      "point": "와인병 받침·냅킨으로 쓰는 레드 스트라이프",
+      "emoji": "🧣",
+      "link": "https://www.ikea.com/kr/ko/p/hildegun-tea-towel-red-20484011/",
+      "image": "images/christmas/05.jpg"
+    },
+    {
+      "no": 6,
+      "store": "ohouse",
+      "name": "바로크 엔틱 일회용 플라스틱 접시 19cm 12pcs",
+      "option": "",
+      "price": "9,504원",
+      "regular": "9,900원",
+      "point": "설거지 없는 앤틱 레이스 접시",
+      "emoji": "🍽️",
+      "link": "https://ozip.me/6rPGxwi?af",
+      "image": "images/christmas/06.jpg"
+    },
+    {
+      "no": 7,
+      "store": "ikea",
+      "name": "SMÅNÄCKROS 스모넥크로스 티라이트홀더 화이트",
+      "option": "",
+      "price": "1,900원",
+      "regular": "",
+      "point": "꽃잎 모양 신상 캔들홀더",
+      "emoji": "🌸",
+      "link": "https://www.ikea.com/kr/ko/p/smanaeckros-tealight-holder-white-30638150/",
+      "image": "images/christmas/07.jpg"
+    },
+    {
+      "no": 8,
+      "store": "ikea",
+      "name": "LOTSFÅGEL 롯스포겔 향초 티라이트 30개입",
+      "option": "프레시 리넨",
+      "price": "3,900원",
+      "regular": "",
+      "point": "30개 3,900원, 은은한 리넨 향",
+      "emoji": "🕯️",
+      "link": "https://www.ikea.com/kr/ko/p/lotsfagel-scented-tealight-fresh-linen-white-40608690/",
+      "image": "images/christmas/08.jpg"
+    },
+    {
+      "no": 9,
+      "store": "ohouse",
+      "name": "새해 와인잔 데코 스티커 HELLO BYE",
+      "option": "화이트",
+      "price": "10,000원 (4개)",
+      "regular": "",
+      "point": "잔에 붙이는 HELLO 2027 / BYE 2026",
+      "emoji": "🥂",
+      "link": "https://ozip.me/y4NoTvz?af",
+      "image": "images/christmas/09.jpg"
+    },
+    {
+      "no": 10,
+      "store": "ohouse",
+      "name": "크리스마스 트와인끈 선물 포장 장식",
+      "option": "레드화이트",
+      "price": "2,600원",
+      "regular": "",
+      "point": "선물 포장·냅킨 묶는 레드화이트 끈",
+      "emoji": "🎁",
+      "link": "https://ozip.me/lVSCpH3?af",
+      "image": "images/christmas/10.jpg"
+    },
+    {
+      "no": 11,
+      "store": "ohouse",
+      "name": "오리지널 마피아 보드게임",
+      "option": "",
+      "price": "12,800원",
+      "regular": "",
+      "point": "집들이 마무리는 마피아 게임",
+      "emoji": "🎲",
+      "link": "https://ozip.me/HY3P1j2?af",
+      "image": "images/christmas/11.jpg"
+    }
+  ]
+}

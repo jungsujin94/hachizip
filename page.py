@@ -79,7 +79,9 @@ def generate_html(products: list) -> str:
                       "thumb": p.get("image", ""), "fit": not p.get("image_fill"),
                       "category": p.get("category", "기타"), "stores": store_links(p)})
     html = template.render(USERNAME, BIO_NAME, AVATAR, tiles, MODE)
-    return CREDIT.sub("", html)          # 내 페이지에는 템플릿 출처 문구를 넣지 않습니다
+    html = CREDIT.sub("", html)          # 내 페이지에는 템플릿 출처 문구를 넣지 않습니다
+    import christmas                     # 크리스마스 탭 (christmas.json 이 있을 때만)
+    return christmas.inject(html)
 
 
 def generate_page(products: list = None):

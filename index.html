@@ -137,6 +137,63 @@ h1 { font-family: var(--display); font-size: 30px; line-height: 34px; font-weigh
   .modal .sg { width: 18px; height: 18px; line-height: 18px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
+
+.type[data-type="xmas"].active { color: #B3261E; border-bottom-color: #B3261E; }
+.xm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; padding: 16px 18px; border-radius: 18px; }
+.xm-head[hidden], .tabs[hidden] { display: none; }
+.xm-head h2 { font-family: var(--display); font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -.02em; }
+.xm-head h2 em { font-style: normal; color: #B3261E; }
+.xm-head p { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.xm-play { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; color: #fff; background: linear-gradient(180deg, #C9372C, #9E1F17); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; box-shadow: 0 10px 22px -10px #9E1F17; }
+.xm-play::before { content: ''; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent #fff; }
+.xm-img { position: relative; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 22px 44px -22px rgba(15, 23, 42, .35); transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+a.xm-img:hover { transform: translateY(-4px); box-shadow: 0 34px 60px -26px rgba(15, 23, 42, .45); }
+.xm-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.xm-img.emoji { background: radial-gradient(circle at 30% 25%, #fff 0%, #FBEDEA 55%, #F2DCD6 100%); font-size: 64px; line-height: 1; }
+.xm-no { position: absolute; top: 8px; left: 8px; z-index: 2; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: rgba(179, 38, 30, .92); color: #fff; font-size: 12px; line-height: 26px; font-weight: 800; text-align: center; }
+.xm .buy { grid-template-columns: minmax(0, 1fr); }
+.xm-opt { font-size: 12px; line-height: 16px; color: var(--text-2); }
+.xm-pt { font-size: 12px; line-height: 16px; color: var(--text); opacity: .85; }
+.store s { font-size: 12px; color: var(--text-2); font-weight: 400; }
+.store.off { cursor: default; }
+.store.off::after { content: ''; }
+.store.off:hover { transform: none; border-color: rgba(255, 255, 255, .85); }
+.store.off b { font-size: 13px; }
+/* 릴스 하나에 제품 전부: 릴스 칸의 제품 묶음 + 모달 속 목록 */
+.xm-bundle { grid-template-columns: minmax(0, 1fr); }
+.xm-thumbs { display: flex; align-items: center; }
+.xm-thumbs i { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; background: #FBEDEA center / cover; margin-right: -8px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 16px; box-shadow: 0 4px 10px -6px rgba(15, 23, 42, .4); }
+.xm-thumbs b { margin-left: 14px; font-size: 12px; color: var(--text-2); font-weight: 600; }
+.xm-open { display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-weight: 700; font-size: 13px; color: #fff; background: linear-gradient(180deg, #C9372C, #9E1F17); border: 0; border-radius: 12px; padding: 9px 10px; cursor: pointer; }
+.xm-list { display: none; }
+.modal.xm .player { max-height: 56vh; }
+.modal.xm .buy { display: block; max-height: 38vh; overflow-y: auto; padding: 10px; }
+.modal.xm .xm-list { display: flex; flex-direction: column; gap: 6px; }
+.xm-list h3 { font-size: 14px; line-height: 18px; padding: 2px 4px 4px; }
+.xm-list h3 em { font-style: normal; color: #B3261E; }
+.xm-row { display: grid; grid-template-columns: 22px 44px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, .8); color: var(--text); text-decoration: none; }
+a.xm-row:hover { box-shadow: inset 0 0 0 1px var(--s); }
+.xm-row > span:first-child { font-size: 12px; font-weight: 800; color: #B3261E; text-align: center; }
+.xm-row .t { width: 44px; height: 44px; border-radius: 8px; background: #FBEDEA center / cover; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.xm-row .n { font-size: 13px; line-height: 17px; font-weight: 600; }
+.xm-row .n small { display: block; font-size: 11px; font-weight: 400; color: var(--text-2); }
+.xm-row .p { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+a.xm-row .p::after { content: '\203A'; font-size: 16px; color: var(--s); }
+@media (max-width: 640px) {
+  .xm-thumbs i { width: 22px; height: 22px; font-size: 11px; margin-right: -6px; }
+  .xm-thumbs b { margin-left: 10px; font-size: 10px; }
+  .xm-open { font-size: 11px; padding: 6px; border-radius: 8px; }
+  .modal.xm .player { max-height: 50vh; }
+  .modal.xm .buy { max-height: 42vh; }
+  .xm-head { margin: 8px 0 0; padding: 12px 14px; border-radius: 14px; }
+  .xm-head h2 { font-size: 17px; line-height: 22px; }
+  .xm-img { border-radius: 10px; }
+  .xm-img.emoji { font-size: 40px; }
+  .xm-no { top: 5px; left: 5px; min-width: 20px; height: 20px; line-height: 20px; font-size: 10px; padding: 0 5px; }
+  .xm-pt { display: none; }
+  .xm-opt { font-size: 10px; line-height: 13px; }
+  .store s { display: none; }
+}
 </style>
 </head>
 <body>
@@ -152,9 +209,11 @@ h1 { font-family: var(--display); font-size: 30px; line-height: 34px; font-weigh
   </div>
 </div></header>
 <main class="wrap">
-  <nav class="types"><button class="type" data-type="p" aria-label="게시물 24개"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><span>게시물</span><i>24</i></button><button class="type active" data-type="reel" aria-label="릴스 26개"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M8 3l3 5.5M14 3l3 5.5"/><path d="M10 12.2v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg><span>릴스</span><i>26</i></button></nav>
+  <nav class="types"><button class="type active" data-type="xmas" aria-label="크리스마스 11개"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3L8.7 4.9l2.3-.3z" fill="currentColor" stroke="none"/><path d="M12 8.5l-4.5 5h2.5L6 18.5h12l-4-5h2.5z"/><path d="M12 18.5v3"/></svg><span>크리스마스</span><i>11</i></button><button class="type" data-type="p" aria-label="게시물 24개"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><span>게시물</span><i>24</i></button><button class="type" data-type="reel" aria-label="릴스 26개"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M8 3l3 5.5M14 3l3 5.5"/><path d="M10 12.2v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg><span>릴스</span><i>26</i></button></nav>
   <p class="disclosure"><span>이 포스팅은 오늘의집 큐레이터 활동의 일환으로, 구매시 이에 따른 일정액의 수수료를 제공받습니다.</span></p>
   <div class="tabs"><button class="tab glass active" data-key="cat" data-filter="all">전체 <span>50</span></button><button class="tab glass" data-key="cat" data-filter="수납">수납 <span>13</span></button><button class="tab glass" data-key="cat" data-filter="기타">기타 <span>10</span></button><button class="tab glass" data-key="cat" data-filter="테이블">테이블 <span>7</span></button><button class="tab glass" data-key="cat" data-filter="러그">러그 <span>6</span></button><button class="tab glass" data-key="cat" data-filter="의자">의자 <span>6</span></button><button class="tab glass" data-key="cat" data-filter="소파">소파 <span>4</span></button><button class="tab glass" data-key="cat" data-filter="조명">조명 <span>2</span></button><button class="tab glass" data-key="cat" data-filter="가전">가전 <span>1</span></button><button class="tab glass" data-key="cat" data-filter="침대">침대 <span>1</span></button></div>
+  <section class="xm-head glass" id="xm-head" hidden><div><h2><em>크리스마스 집들이 준비물</em> 11종</h2><p>릴스에 나온 순서대로 모았어요. 사진을 누르면 구매 페이지로 가요.</p></div></section>
+  <div class="xm-list" id="xm-list"><h3><em>크리스마스 집들이 준비물</em> 11종</h3><a class="xm-row" style="--s:#2B2B2B" href="https://modernhouse.elandmall.co.kr/i/item?itemNo=2410548049" target="_blank" rel="noopener sponsored"><span>1</span><span class="t" style="background-image:url(images/christmas/01.jpg)"></span><span class="n">눈꽃 자수 체크 테이블러너 35×170<small>모던하우스</small></span><span class="p">15,900원</span></a><a class="xm-row" style="--s:#469DF5" href="https://ozip.me/EsVtlup?af" target="_blank" rel="noopener sponsored"><span>2</span><span class="t" style="background-image:url(images/christmas/02.jpg)"></span><span class="n">크리스마스 홈파티 와인커버&amp;모자 세트<small>오늘의집 · 레드</small></span><span class="p">6,320원</span></a><a class="xm-row" style="--s:#469DF5" href="https://ozip.me/EsVtlup?af" target="_blank" rel="noopener sponsored"><span>3</span><span class="t" style="background-image:url(images/christmas/03.jpg)"></span><span class="n">크리스마스 홈파티 와인커버&amp;모자 세트<small>오늘의집 · 아이보리</small></span><span class="p">6,320원</span></a><div class="xm-row"><span>4</span><span class="t">🍷</span><span class="n">언더우드 피노누아 750ml<small>트레이더스</small></span><span class="p">매장 구매</span></div><a class="xm-row" style="--s:#0058A3" href="https://www.ikea.com/kr/ko/p/hildegun-tea-towel-red-20484011/" target="_blank" rel="noopener sponsored"><span>5</span><span class="t" style="background-image:url(images/christmas/05.jpg)"></span><span class="n">HILDEGUN 힐데군 티타월 레드 45x60cm<small>이케아</small></span><span class="p">1,000원</span></a><a class="xm-row" style="--s:#469DF5" href="https://ozip.me/6rPGxwi?af" target="_blank" rel="noopener sponsored"><span>6</span><span class="t" style="background-image:url(images/christmas/06.jpg)"></span><span class="n">바로크 엔틱 일회용 플라스틱 접시 19cm 12pcs<small>오늘의집</small></span><span class="p">9,504원</span></a><a class="xm-row" style="--s:#0058A3" href="https://www.ikea.com/kr/ko/p/smanaeckros-tealight-holder-white-30638150/" target="_blank" rel="noopener sponsored"><span>7</span><span class="t" style="background-image:url(images/christmas/07.jpg)"></span><span class="n">SMÅNÄCKROS 스모넥크로스 티라이트홀더 화이트<small>이케아</small></span><span class="p">1,900원</span></a><a class="xm-row" style="--s:#0058A3" href="https://www.ikea.com/kr/ko/p/lotsfagel-scented-tealight-fresh-linen-white-40608690/" target="_blank" rel="noopener sponsored"><span>8</span><span class="t" style="background-image:url(images/christmas/08.jpg)"></span><span class="n">LOTSFÅGEL 롯스포겔 향초 티라이트 30개입<small>이케아 · 프레시 리넨</small></span><span class="p">3,900원</span></a><a class="xm-row" style="--s:#469DF5" href="https://ozip.me/y4NoTvz?af" target="_blank" rel="noopener sponsored"><span>9</span><span class="t" style="background-image:url(images/christmas/09.jpg)"></span><span class="n">새해 와인잔 데코 스티커 HELLO BYE<small>오늘의집 · 화이트</small></span><span class="p">10,000원 (4개)</span></a><a class="xm-row" style="--s:#469DF5" href="https://ozip.me/lVSCpH3?af" target="_blank" rel="noopener sponsored"><span>10</span><span class="t" style="background-image:url(images/christmas/10.jpg)"></span><span class="n">크리스마스 트와인끈 선물 포장 장식<small>오늘의집 · 레드화이트</small></span><span class="p">2,600원</span></a><a class="xm-row" style="--s:#469DF5" href="https://ozip.me/HY3P1j2?af" target="_blank" rel="noopener sponsored"><span>11</span><span class="t" style="background-image:url(images/christmas/11.jpg)"></span><span class="n">오리지널 마피아 보드게임<small>오늘의집</small></span><span class="p">12,800원</span></a></div>
   <div class="feed">
     <article class="pick" data-type="reel" data-category="가전" data-stores="ohouse">
       <button class="reel" data-kind="reel" data-code="DgsHgitTAJT" aria-label="레트로 냉장고 90L"><img src="covers/retro-mini-refrigerator-mrn90vx.jpg" alt="" loading="lazy"><span class="play"></span></button>
@@ -356,6 +415,50 @@ h1 { font-family: var(--display); font-size: 30px; line-height: 34px; font-weigh
       <button class="reel" data-kind="p" data-code="DB-M2KkzTiz" aria-label="콰트로에어 홈오피스 컴퓨터책상 800~2000"><img src="covers/quattro-air-home-office-computer-desk-DB-M2KkzTiz.jpg" alt="" loading="lazy"><span class="stack"></span></button>
       <div class="buy glass"><a class="buy-thumb fit" href="https://ozip.me/5IirJNx?af" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true"><img src="products/quattro-air-home-office-computer-desk.png" alt="" loading="lazy"></a><a class="buy-name" href="https://ozip.me/5IirJNx?af" target="_blank" rel="noopener sponsored">콰트로에어 홈오피스 컴퓨터책상 800~2000</a><div class="stores"><a class="store" data-store="ohouse" href="https://ozip.me/5IirJNx?af" target="_blank" rel="noopener sponsored" aria-label="콰트로에어 홈오피스 컴퓨터책상 800~2000 오늘의집에서 보기 149,000원"><i class="sg">오</i><b>149,000원</b></a></div></div>
     </article>
+    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="modernhouse">
+      <a class="xm-img" href="https://modernhouse.elandmall.co.kr/i/item?itemNo=2410548049" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true"><span class="xm-no">1</span><img src="images/christmas/01.jpg" alt="" loading="lazy"></a>
+      <div class="buy glass"><a class="buy-name" href="https://modernhouse.elandmall.co.kr/i/item?itemNo=2410548049" target="_blank" rel="noopener sponsored">눈꽃 자수 체크 테이블러너 35×170</a><p class="xm-pt">레드 체크에 눈꽃 자수, 깔기만 하면 크리스마스 테이블</p><div class="stores"><a class="store" data-store="modernhouse" style="--s:#2B2B2B" href="https://modernhouse.elandmall.co.kr/i/item?itemNo=2410548049" target="_blank" rel="noopener sponsored" aria-label="눈꽃 자수 체크 테이블러너 35×170 모던하우스에서 보기"><i class="sg">M</i><b>15,900원</b><span>모던하우스</span></a></div></div>
+    </article>
+    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="ohouse">
+      <a class="xm-img" href="https://ozip.me/EsVtlup?af" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true"><span class="xm-no">2</span><img src="images/christmas/02.jpg" alt="" loading="lazy"></a>
+      <div class="buy glass"><a class="buy-name" href="https://ozip.me/EsVtlup?af" target="_blank" rel="noopener sponsored">크리스마스 홈파티 와인커버&amp;모자 세트</a><p class="xm-opt">레드</p><p class="xm-pt">고양이 니트 스웨터를 입힌 와인병 + 산타 모자</p><div class="stores"><a class="store" data-store="ohouse" style="--s:#469DF5" href="https://ozip.me/EsVtlup?af" target="_blank" rel="noopener sponsored" aria-label="크리스마스 홈파티 와인커버&amp;모자 세트 오늘의집에서 보기"><i class="sg">오</i><b>6,320원 <s>7,900원</s></b><span>오늘의집</span></a></div></div>
+    </article>
+    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="ohouse">
+      <a class="xm-img" href="https://ozip.me/EsVtlup?af" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true"><span class="xm-no">3</span><img src="images/christmas/03.jpg" alt="" loading="lazy"></a>
+      <div class="buy glass"><a class="buy-name" href="https://ozip.me/EsVtlup?af" target="_blank" rel="noopener sponsored">크리스마스 홈파티 와인커버&amp;모자 세트</a><p class="xm-opt">아이보리</p><p class="xm-pt">MERRY MERRY MERRY 자수 화이트 스웨터</p><div class="stores"><a class="store" data-store="ohouse" style="--s:#469DF5" href="https://ozip.me/EsVtlup?af" target="_blank" rel="noopener sponsored" aria-label="크리스마스 홈파티 와인커버&amp;모자 세트 오늘의집에서 보기"><i class="sg">오</i><b>6,320원 <s>7,900원</s></b><span>오늘의집</span></a></div></div>
+    </article>
+    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="traders">
+      <div class="xm-img emoji"><span class="xm-no">4</span><span aria-hidden="true">🍷</span></div>
+      <div class="buy glass"><p class="buy-name">언더우드 피노누아 750ml</p><p class="xm-pt">가볍고 과일향 좋은 오리건 피노누아</p><div class="stores"><span class="store off" data-store="traders" style="--s:#C8102E"><i class="sg">T</i><b>매장 구매</b><span>트레이더스</span></span></div></div>
+    </article>
+    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="ikea">
+      <a class="xm-img" href="https://www.ikea.com/kr/ko/p/hildegun-tea-towel-red-20484011/" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true"><span class="xm-no">5</span><img src="images/christmas/05.jpg" alt="" loading="lazy"></a>
+      <div class="buy glass"><a class="buy-name" href="https://www.ikea.com/kr/ko/p/hildegun-tea-towel-red-20484011/" target="_blank" rel="noopener sponsored">HILDEGUN 힐데군 티타월 레드 45x60cm</a><p class="xm-pt">와인병 받침·냅킨으로 쓰는 레드 스트라이프</p><div class="stores"><a class="store" data-store="ikea" style="--s:#0058A3" href="https://www.ikea.com/kr/ko/p/hildegun-tea-towel-red-20484011/" target="_blank" rel="noopener sponsored" aria-label="HILDEGUN 힐데군 티타월 레드 45x60cm 이케아에서 보기"><i class="sg">I</i><b>1,000원</b><span>이케아</span></a></div></div>
+    </article>
+    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="ohouse">
+      <a class="xm-img" href="https://ozip.me/6rPGxwi?af" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true"><span class="xm-no">6</span><img src="images/christmas/06.jpg" alt="" loading="lazy"></a>
+      <div class="buy glass"><a class="buy-name" href="https://ozip.me/6rPGxwi?af" target="_blank" rel="noopener sponsored">바로크 엔틱 일회용 플라스틱 접시 19cm 12pcs</a><p class="xm-pt">설거지 없는 앤틱 레이스 접시</p><div class="stores"><a class="store" data-store="ohouse" style="--s:#469DF5" href="https://ozip.me/6rPGxwi?af" target="_blank" rel="noopener sponsored" aria-label="바로크 엔틱 일회용 플라스틱 접시 19cm 12pcs 오늘의집에서 보기"><i class="sg">오</i><b>9,504원 <s>9,900원</s></b><span>오늘의집</span></a></div></div>
+    </article>
+    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="ikea">
+      <a class="xm-img" href="https://www.ikea.com/kr/ko/p/smanaeckros-tealight-holder-white-30638150/" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true"><span class="xm-no">7</span><img src="images/christmas/07.jpg" alt="" loading="lazy"></a>
+      <div class="buy glass"><a class="buy-name" href="https://www.ikea.com/kr/ko/p/smanaeckros-tealight-holder-white-30638150/" target="_blank" rel="noopener sponsored">SMÅNÄCKROS 스모넥크로스 티라이트홀더 화이트</a><p class="xm-pt">꽃잎 모양 신상 캔들홀더</p><div class="stores"><a class="store" data-store="ikea" style="--s:#0058A3" href="https://www.ikea.com/kr/ko/p/smanaeckros-tealight-holder-white-30638150/" target="_blank" rel="noopener sponsored" aria-label="SMÅNÄCKROS 스모넥크로스 티라이트홀더 화이트 이케아에서 보기"><i class="sg">I</i><b>1,900원</b><span>이케아</span></a></div></div>
+    </article>
+    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="ikea">
+      <a class="xm-img" href="https://www.ikea.com/kr/ko/p/lotsfagel-scented-tealight-fresh-linen-white-40608690/" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true"><span class="xm-no">8</span><img src="images/christmas/08.jpg" alt="" loading="lazy"></a>
+      <div class="buy glass"><a class="buy-name" href="https://www.ikea.com/kr/ko/p/lotsfagel-scented-tealight-fresh-linen-white-40608690/" target="_blank" rel="noopener sponsored">LOTSFÅGEL 롯스포겔 향초 티라이트 30개입</a><p class="xm-opt">프레시 리넨</p><p class="xm-pt">30개 3,900원, 은은한 리넨 향</p><div class="stores"><a class="store" data-store="ikea" style="--s:#0058A3" href="https://www.ikea.com/kr/ko/p/lotsfagel-scented-tealight-fresh-linen-white-40608690/" target="_blank" rel="noopener sponsored" aria-label="LOTSFÅGEL 롯스포겔 향초 티라이트 30개입 이케아에서 보기"><i class="sg">I</i><b>3,900원</b><span>이케아</span></a></div></div>
+    </article>
+    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="ohouse">
+      <a class="xm-img" href="https://ozip.me/y4NoTvz?af" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true"><span class="xm-no">9</span><img src="images/christmas/09.jpg" alt="" loading="lazy"></a>
+      <div class="buy glass"><a class="buy-name" href="https://ozip.me/y4NoTvz?af" target="_blank" rel="noopener sponsored">새해 와인잔 데코 스티커 HELLO BYE</a><p class="xm-opt">화이트</p><p class="xm-pt">잔에 붙이는 HELLO 2027 / BYE 2026</p><div class="stores"><a class="store" data-store="ohouse" style="--s:#469DF5" href="https://ozip.me/y4NoTvz?af" target="_blank" rel="noopener sponsored" aria-label="새해 와인잔 데코 스티커 HELLO BYE 오늘의집에서 보기"><i class="sg">오</i><b>10,000원 (4개)</b><span>오늘의집</span></a></div></div>
+    </article>
+    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="ohouse">
+      <a class="xm-img" href="https://ozip.me/lVSCpH3?af" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true"><span class="xm-no">10</span><img src="images/christmas/10.jpg" alt="" loading="lazy"></a>
+      <div class="buy glass"><a class="buy-name" href="https://ozip.me/lVSCpH3?af" target="_blank" rel="noopener sponsored">크리스마스 트와인끈 선물 포장 장식</a><p class="xm-opt">레드화이트</p><p class="xm-pt">선물 포장·냅킨 묶는 레드화이트 끈</p><div class="stores"><a class="store" data-store="ohouse" style="--s:#469DF5" href="https://ozip.me/lVSCpH3?af" target="_blank" rel="noopener sponsored" aria-label="크리스마스 트와인끈 선물 포장 장식 오늘의집에서 보기"><i class="sg">오</i><b>2,600원</b><span>오늘의집</span></a></div></div>
+    </article>
+    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="ohouse">
+      <a class="xm-img" href="https://ozip.me/HY3P1j2?af" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true"><span class="xm-no">11</span><img src="images/christmas/11.jpg" alt="" loading="lazy"></a>
+      <div class="buy glass"><a class="buy-name" href="https://ozip.me/HY3P1j2?af" target="_blank" rel="noopener sponsored">오리지널 마피아 보드게임</a><p class="xm-pt">집들이 마무리는 마피아 게임</p><div class="stores"><a class="store" data-store="ohouse" style="--s:#469DF5" href="https://ozip.me/HY3P1j2?af" target="_blank" rel="noopener sponsored" aria-label="오리지널 마피아 보드게임 오늘의집에서 보기"><i class="sg">오</i><b>12,800원</b><span>오늘의집</span></a></div></div>
+    </article>
   </div>
   <p class="empty" id="none" hidden>아직 올라온 제품이 없어요.</p>
 </main>
@@ -406,6 +509,31 @@ document.addEventListener('pointermove', e => {
   g.style.setProperty('--mx', (e.clientX - r.left) + 'px');
   g.style.setProperty('--my', (e.clientY - r.top) + 'px');
 }, { passive: true });
+
+(() => {
+  const head = document.getElementById('xm-head'), tabs = document.querySelector('.tabs');
+  const sync = () => {
+    const on = (document.querySelector('.type.active') || {dataset: {}}).dataset.type === 'xmas';
+    head.hidden = !on;
+    if (tabs) tabs.hidden = on;
+  };
+  document.querySelectorAll('.type').forEach(t => t.addEventListener('click', sync));
+  if (location.hash === '#christmas') { const x = document.querySelector('.type[data-type="xmas"]'); if (x) x.click(); }
+  sync();
+  const modal = document.getElementById('modal'), list = document.getElementById('xm-list');
+  const open = (kind, code) => {
+    document.getElementById('player').src = 'https://www.instagram.com/' + kind + '/' + code + '/embed/';
+    const c = list.cloneNode(true); c.removeAttribute('id');
+    document.getElementById('m-buy').replaceChildren(c);
+    modal.classList.add('open', 'xm');
+  };
+  document.querySelectorAll('[data-xm-reel]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    open(b.dataset.kind, b.dataset.code);
+  }));
+  new MutationObserver(() => { if (!modal.classList.contains('open')) modal.classList.remove('xm'); })
+    .observe(modal, {attributes: true, attributeFilter: ['class']});
+})();
 </script>
 </body>
 </html>
