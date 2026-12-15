@@ -237,6 +237,7 @@ def publish(log):
     paths = ["index.html", "christmas.json", "christmas.py", "og_image.js", "page.py"]
     if IMG_DIR.exists():
         paths.append("images/christmas")
+    paths += [p.relative_to(ROOT).as_posix() for p in (ROOT / "covers").glob("xmas-*.jpg")]   # 릴스 커버
     git("add", *paths)
     if git("diff", "--cached", "--quiet") == 0:
         log.append("바뀐 내용이 없어 배포를 건너뛰었어요.")
