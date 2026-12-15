@@ -35,10 +35,6 @@ STORES = {
 }
 NO_LINK = {"traders": "매장 구매", "ikea": "매장·온라인", "modernhouse": "매장 구매"}
 
-ICON_TREE = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">'
-             '<path d="M12 2.5l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3L8.7 4.9l2.3-.3z" fill="currentColor" stroke="none"/>'
-             '<path d="M12 8.5l-4.5 5h2.5L6 18.5h12l-4-5h2.5z"/><path d="M12 18.5v3"/></svg>')
-
 
 def load():
     return json.loads(DATA.read_text(encoding="utf-8"))
@@ -56,27 +52,6 @@ def _reel_code(url):
 # ----------------------------------------------------------------- page
 
 CSS = """
-.type[data-type="xmas"].active { color: #B3261E; border-bottom-color: #B3261E; }
-.xm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; padding: 16px 18px; border-radius: 18px; }
-.xm-head[hidden], .tabs[hidden] { display: none; }
-.xm-head h2 { font-family: var(--display); font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -.02em; }
-.xm-head h2 em { font-style: normal; color: #B3261E; }
-.xm-head p { font-size: 13px; color: var(--text-2); margin-top: 2px; }
-.xm-play { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; color: #fff; background: linear-gradient(180deg, #C9372C, #9E1F17); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; box-shadow: 0 10px 22px -10px #9E1F17; }
-.xm-play::before { content: ''; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent #fff; }
-.xm-img { position: relative; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 22px 44px -22px rgba(15, 23, 42, .35); transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
-a.xm-img:hover { transform: translateY(-4px); box-shadow: 0 34px 60px -26px rgba(15, 23, 42, .45); }
-.xm-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.xm-img.emoji { background: radial-gradient(circle at 30% 25%, #fff 0%, #FBEDEA 55%, #F2DCD6 100%); font-size: 64px; line-height: 1; }
-.xm-no { position: absolute; top: 8px; left: 8px; z-index: 2; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: rgba(179, 38, 30, .92); color: #fff; font-size: 12px; line-height: 26px; font-weight: 800; text-align: center; }
-.xm .buy { grid-template-columns: minmax(0, 1fr); }
-.xm-opt { font-size: 12px; line-height: 16px; color: var(--text-2); }
-.xm-pt { font-size: 12px; line-height: 16px; color: var(--text); opacity: .85; }
-.store s { font-size: 12px; color: var(--text-2); font-weight: 400; }
-.store.off { cursor: default; }
-.store.off::after { content: ''; }
-.store.off:hover { transform: none; border-color: rgba(255, 255, 255, .85); }
-.store.off b { font-size: 13px; }
 /* 릴스 하나에 제품 전부: 릴스 칸의 제품 묶음 + 모달 속 목록 */
 .xm-bundle { grid-template-columns: minmax(0, 1fr); }
 .xm-thumbs { display: flex; align-items: center; }
@@ -97,35 +72,20 @@ a.xm-row:hover { box-shadow: inset 0 0 0 1px var(--s); }
 .xm-row .n small { display: block; font-size: 11px; font-weight: 400; color: var(--text-2); }
 .xm-row .p { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 a.xm-row .p::after { content: '\\203A'; font-size: 16px; color: var(--s); }
+.tab[data-filter="크리스마스"]:not(.active) { color: #B3261E; }
 @media (max-width: 640px) {
   .xm-thumbs i { width: 22px; height: 22px; font-size: 11px; margin-right: -6px; }
   .xm-thumbs b { margin-left: 10px; font-size: 10px; }
   .xm-open { font-size: 11px; padding: 6px; border-radius: 8px; }
   .modal.xm .player { max-height: 50vh; }
   .modal.xm .buy { max-height: 42vh; }
-  .xm-head { margin: 8px 0 0; padding: 12px 14px; border-radius: 14px; }
-  .xm-head h2 { font-size: 17px; line-height: 22px; }
-  .xm-img { border-radius: 10px; }
-  .xm-img.emoji { font-size: 40px; }
-  .xm-no { top: 5px; left: 5px; min-width: 20px; height: 20px; line-height: 20px; font-size: 10px; padding: 0 5px; }
-  .xm-pt { display: none; }
-  .xm-opt { font-size: 10px; line-height: 13px; }
-  .store s { display: none; }
 }
 """
 
 JS = """
 (() => {
-  const head = document.getElementById('xm-head'), tabs = document.querySelector('.tabs');
-  const sync = () => {
-    const on = (document.querySelector('.type.active') || {dataset: {}}).dataset.type === 'xmas';
-    head.hidden = !on;
-    if (tabs) tabs.hidden = on;
-  };
-  document.querySelectorAll('.type').forEach(t => t.addEventListener('click', sync));
-  if (location.hash === '#christmas') { const x = document.querySelector('.type[data-type="xmas"]'); if (x) x.click(); }
-  sync();
   const modal = document.getElementById('modal'), list = document.getElementById('xm-list');
+  if (!list) return;
   const open = (kind, code) => {
     document.getElementById('player').src = 'https://www.instagram.com/' + kind + '/' + code + '/embed/';
     const c = list.cloneNode(true); c.removeAttribute('id');
@@ -138,41 +98,12 @@ JS = """
   }));
   new MutationObserver(() => { if (!modal.classList.contains('open')) modal.classList.remove('xm'); })
     .observe(modal, {attributes: true, attributeFilter: ['class']});
+  if (location.hash === '#christmas') {        // 댓글로 보내는 링크: 릴스 탭의 크리스마스 칩을 바로 엽니다
+    const tile = document.querySelector('.pick[data-category="크리스마스"]');
+    if (tile) { view.type = tile.dataset.type; view.store = 'all'; view.cat = '크리스마스'; applyView(); }
+  }
 })();
 """
-
-
-def _card(it):
-    e = lambda v: escape(str(v or ""), quote=True)
-    st = STORES.get(it["store"], STORES["ohouse"])
-    link = (it.get("link") or "").strip()
-    if it.get("image"):
-        visual = '<img src="%s" alt="" loading="lazy">' % e(it["image"])
-        cls = "xm-img"
-    else:
-        visual = '<span aria-hidden="true">%s</span>' % e(it.get("emoji") or "🎄")
-        cls = "xm-img emoji"
-    no = '<span class="xm-no">%d</span>' % it["no"]
-    rel = ' target="_blank" rel="noopener sponsored"'
-    if link:
-        img = '<a class="%s" href="%s"%s tabindex="-1" aria-hidden="true">%s%s</a>' % (cls, e(link), rel, no, visual)
-        name = '<a class="buy-name" href="%s"%s>%s</a>' % (e(link), rel, e(it["name"]))
-        price = e(it.get("price")) or "보러 가기"
-        regular = " <s>%s</s>" % e(it["regular"]) if it.get("regular") else ""
-        row = ('<a class="store" data-store="%s" style="--s:%s" href="%s"%s aria-label="%s %s에서 보기">'
-               '<i class="sg">%s</i><b>%s%s</b><span>%s</span></a>') % (
-            it["store"], st["color"], e(link), rel, e(it["name"]), st["label"], st["glyph"], price, regular, st["label"])
-    else:
-        img = '<div class="%s">%s%s</div>' % (cls, no, visual)
-        name = '<p class="buy-name">%s</p>' % e(it["name"])
-        price = e(it.get("price")) or NO_LINK.get(it["store"], "곧 링크가 열려요")
-        row = ('<span class="store off" data-store="%s" style="--s:%s"><i class="sg">%s</i><b>%s</b><span>%s</span></span>') % (
-            it["store"], st["color"], st["glyph"], price, st["label"])
-    opt = '<p class="xm-opt">%s</p>' % e(it["option"]) if it.get("option") else ""
-    pt = '<p class="xm-pt">%s</p>' % e(it["point"]) if it.get("point") else ""
-    return ('    <article class="pick xm" data-type="xmas" data-category="크리스마스" data-stores="%s">\n'
-            '      %s\n      <div class="buy glass">%s%s%s<div class="stores">%s</div></div>\n    </article>') % (
-        it["store"], img, name, opt, pt, row)
 
 
 def _thumb(it, cls):
@@ -231,42 +162,37 @@ def _reel_tile(kind, code, items, title, attrs):
 
 
 def inject(html, data=None):
-    """page.py 가 만든 index.html 에 크리스마스 탭을 끼워 넣습니다."""
+    """page.py 가 만든 index.html 에 크리스마스 릴스를 끼워 넣습니다.
+
+    릴스 탭 맨 앞에 릴스 하나(제품 전부 묶음)를 넣고, 카테고리 칩에 '크리스마스'를 '모든 종류' 바로 뒤에 둡니다.
+    릴스 URL 이 아직 없으면 아무것도 넣지 않습니다.
+    """
     data = data or (load() if DATA.exists() else None)
     if not data or not data.get("items"):
         return html
-    items = data["items"]
-    title = data.get("title") or "크리스마스"
-    first = data.get("default", True)       # 시즌 동안 첫 화면을 크리스마스 탭으로
-
-    tab = '<button class="type%s" data-type="xmas" aria-label="크리스마스 %d개">%s<span>크리스마스</span><i>%d</i></button>' % (
-        " active" if first else "", len(items), ICON_TREE, len(items))
-    if first:
-        html = html.replace('<button class="type active"', '<button class="type"', 1)
-    html = html.replace('<nav class="types">', '<nav class="types">' + tab, 1)
-
     kind, code = _reel_code(data.get("reel_url"))
-    attrs = ' data-xm-reel data-kind="%s" data-code="%s"' % (kind, escape(code or "", quote=True))
-    play = '<button class="xm-play"%s>릴스 보기</button>' % attrs if code else ""
-    head = ('<section class="xm-head glass" id="xm-head" hidden><div><h2><em>%s</em> %d종</h2>'
-            '<p>릴스에 나온 순서대로 모았어요. 사진을 누르면 구매 페이지로 가요.</p></div>%s</section>') % (
-        escape(title), len(items), play)
-    html = html.replace('\n  <div class="feed">', '\n  ' + head + '\n  <div class="feed">', 1)
+    if not code:
+        return html
+    items = sorted(data["items"], key=lambda x: x["no"])
+    title = data.get("title") or "크리스마스"
+    attrs = ' data-xm-reel data-kind="%s" data-code="%s"' % (kind, escape(code, quote=True))
 
-    items = sorted(items, key=lambda x: x["no"])
     html = html.replace('\n  <div class="feed">', '\n' + _list(items, title) + '\n  <div class="feed">', 1)
-    if code:                                 # 릴스 탭 맨 앞에: 릴스 하나 + 제품 전부
-        html = html.replace('<div class="feed">\n', '<div class="feed">\n' + _reel_tile(kind, code, items, title, attrs) + '\n', 1)
-        html = re.sub(r'(data-type="%s" aria-label="[^"]*?)(\d+)(개">.*?<i>)(\d+)(</i>)' % kind,
-                      lambda m: "%s%d%s%d%s" % (m[1], int(m[2]) + 1, m[3], int(m[4]) + 1, m[5]), html, count=1)
-    cards = "\n".join(_card(it) for it in items)
-    html = html.replace('\n  </div>\n  <p class="empty" id="none"', '\n' + cards + '\n  </div>\n  <p class="empty" id="none"', 1)
+    html = html.replace('<div class="feed">\n', '<div class="feed">\n' + _reel_tile(kind, code, items, title, attrs) + '\n', 1)
+    # 게시물/릴스 버튼의 개수 +1
+    html = re.sub(r'(data-type="%s" aria-label="[^"]*?)(\d+)(개">.*?<i>)(\d+)(</i>)' % kind,
+                  lambda m: "%s%d%s%d%s" % (m[1], int(m[2]) + 1, m[3], int(m[4]) + 1, m[5]), html, count=1)
+    # 카테고리 칩: '모든 종류'(또는 '전체') 바로 뒤에 크리스마스
+    chip = '<button class="tab glass" data-key="cat" data-filter="크리스마스">크리스마스 <span>1</span></button>'
+    html, n = re.subn(r'(<button class="tab glass[^"]*" data-key="cat" data-filter="all">.*?</button>)',
+                      lambda m: m[1] + chip, html, count=1)
+    if not n:
+        print("[christmas] 카테고리 칩 자리를 찾지 못했어요 (칩 없이 릴스만 넣음)")
     html = html.replace("</style>", CSS + "</style>", 1)
     html = html.replace("</script>\n</body>", JS + "</script>\n</body>", 1)
     return html
 
 
-# ----------------------------------------------------------------- images
 
 def fetch_image(it):
     """링크 페이지의 대표 사진을 images/christmas/NN.jpg 로 저장합니다. 성공하면 경로, 아니면 ''."""
@@ -315,7 +241,7 @@ def publish(log):
     if git("diff", "--cached", "--quiet") == 0:
         log.append("바뀐 내용이 없어 배포를 건너뛰었어요.")
         return True
-    if git("commit", "-m", "Christmas tab: 크리스마스 집들이 준비물") != 0:
+    if git("commit", "-m", "Christmas reel: 크리스마스 집들이 준비물") != 0:
         return False
     return git("push") == 0
 
